@@ -141,6 +141,7 @@ jobs:
             NEXT_PUBLIC_API_URL=https://${{ vars.API_DOMAIN }}
             NEXT_PUBLIC_SITE_URL=https://${{ vars.DOMAIN }}
             NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_ONLINE_ORDERING=${{ vars.NEXT_PUBLIC_ONLINE_ORDERING }}
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
 

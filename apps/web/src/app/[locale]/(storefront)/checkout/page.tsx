@@ -9,6 +9,7 @@ import { CheckoutPaymentStep } from '@/components/checkout-payment-step';
 import { CheckoutShippingForm } from '@/components/checkout-shipping-form';
 import { CheckoutSummary } from '@/components/checkout-summary';
 import { useRequestContext } from '@/components/currency-provider';
+import { ButtonLink } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { createPaymentIntent, placeOrder, toUserMessage } from '@/lib/api';
 import {
@@ -22,6 +23,7 @@ import {
 } from '@/lib/checkout';
 import { useCartStore } from '@/stores/cart-store';
 import { MAIN_CONTENT_ID } from '@/lib/main-content';
+import { onlineOrderingEnabled } from '@/lib/online-ordering';
 
 /**
  * Stripe.js is fetched once per page load, not per render — `loadStripe` is
@@ -143,6 +145,17 @@ export default function CheckoutPage() {
     );
   }
 
+  if (!onlineOrderingEnabled) {
+    return (
+      <CheckoutShell title={t('title')}>
+        <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+          <OrderingClosed />
+          <CheckoutSummary lines={lines} />
+        </div>
+      </CheckoutShell>
+    );
+  }
+
   return (
     <CheckoutShell title={t('title')}>
       <CheckoutSteps current={state.step} />
@@ -229,6 +242,30 @@ function CheckoutSteps({ current }: { current: CheckoutState['step'] }) {
         );
       })}
     </ol>
+  );
+}
+
+/**
+ * What `/checkout` says while the shop does not take orders on the site. The
+ * cart is left intact, so the shopper loses nothing by having got this far.
+ */
+function OrderingClosed() {
+  const t = useTranslations('checkout');
+
+  return (
+    <section aria-labelledby="ordering-closed-heading">
+      <h2 id="ordering-closed-heading" className="text-2xl font-semibold tracking-tight">
+        {t('orderingClosedTitle')}
+      </h2>
+      <p className="text-ink-muted mt-4 max-w-prose">{t('orderingClosedBody')}</p>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <ButtonLink href="/">{t('continueBrowsing')}</ButtonLink>
+        <ButtonLink href="/cart" variant="ghost">
+          {t('backToCart')}
+        </ButtonLink>
+      </div>
+    </section>
   );
 }
 
