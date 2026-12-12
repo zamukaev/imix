@@ -1,8 +1,8 @@
 # Build once, deploy the thing that was built.
 #
-# The VPS has 2 GB of RAM and two cores; a `next build` there would compete with
-# the shop it is meant to replace. So images are built here, pushed to GHCR, and
-# the server only ever pulls.
+# The VPS has two cores; a `next build` there would compete with the shop it is
+# meant to replace. So images are built here, pushed to GHCR, and the server
+# only ever pulls.
 
 name: deploy
 

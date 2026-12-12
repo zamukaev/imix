@@ -18,8 +18,8 @@
 # the production stack next to a working copy stays a safe thing to do.
 name: imix-prod
 
-# Docker's default is an unbounded json file per container, and this host has
-# 30 GB of disk. Set per service rather than in /etc/docker/daemon.json so that
+# Docker's default is an unbounded json file per container, and a small VPS has
+# a few tens of GB of disk. Set per service rather than in /etc/docker/daemon.json so that
 # adopting it does not require restarting the daemon under a running shop.
 x-logging: &logging
   driver: json-file

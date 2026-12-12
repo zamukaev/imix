@@ -2,8 +2,8 @@
 #
 # Adds a swap file to a VPS that has none.
 #
-# 2 GB of RAM has to hold Postgres, a Node server, a Next server and nginx. It
-# fits — but with no swap there is no margin at all: the moment a request spikes
+# A few GB of RAM has to hold Postgres, a Node server, a Next server and nginx.
+# It fits — but with no swap there is no margin at all: the moment a request spikes
 # past what is free, the kernel's OOM killer picks a process and the shop goes
 # down rather than getting slower. Swap turns that cliff into a slope.
 #
