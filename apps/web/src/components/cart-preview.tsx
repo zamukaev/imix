@@ -39,8 +39,10 @@ export function CartPreview({ open }: CartPreviewProps) {
     <div
       // The top padding is a bridge, not spacing: it fills the gap between the
       // link and the card so the pointer never leaves the wrapper on its way
-      // down, and the panel does not close under it.
-      className={`absolute top-full right-0 z-20 w-80 pt-3 motion-safe:transition-[opacity,translate] motion-safe:duration-200 ${
+      // down, and the panel does not close under it. Not below `sm`: a 20rem
+      // panel anchored to the cart runs off the left of a window that narrow,
+      // and `/cart` is one click away.
+      className={`absolute top-full right-0 z-20 w-80 pt-3 max-sm:hidden motion-safe:transition-[opacity,translate] motion-safe:duration-200 ${
         open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0'
       }`}
     >

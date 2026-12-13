@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react';
 import { FIELD_CLASS } from '@/components/ui/form-field';
 
@@ -16,7 +17,7 @@ export type SelectOption = {
   swatch?: string;
 };
 
-type SelectSize = 'field' | 'compact';
+type SelectSize = 'field' | 'compact' | 'bare';
 
 type SelectProps = {
   value: string;
@@ -25,9 +26,16 @@ type SelectProps = {
   disabled?: boolean;
   /**
    * `field` is a full-width form control; `compact` is the small inline one a
-   * quantity picker wants, sized by its content.
+   * quantity picker wants, sized by its content; `bare` has no box at all, for
+   * a control that sits among the header's icons and opens to the left.
    */
   size?: SelectSize;
+  /**
+   * What the closed control shows in place of the selected option's label —
+   * for a trigger too small for the label the list needs. The control's
+   * accessible name then has to come from `aria-label`.
+   */
+  display?: ReactNode;
   // The rest is what `Field` hands its control, plus a label for a select that
   // stands alone without one.
   id?: string;
@@ -41,11 +49,13 @@ const TRIGGER_CLASS: Record<SelectSize, string> = {
   field: `${FIELD_CLASS} flex items-center gap-2 text-left`,
   compact:
     'border-line focus-visible:border-ink focus-visible:ring-ink/15 flex items-center gap-1.5 rounded-lg border bg-transparent py-1 pr-1.5 pl-2.5 text-left text-sm outline-none transition-colors focus-visible:ring-4',
+  bare: 'text-ink-muted hover:text-ink -my-2 flex items-center gap-1 rounded-full py-2 pr-1 pl-2 text-sm font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-(--surface-ink)/20',
 };
 
 const LIST_POSITION: Record<SelectSize, string> = {
   field: 'inset-x-0',
   compact: 'left-0 min-w-full',
+  bare: 'right-0 min-w-max',
 };
 
 /** Index of no option — the list is closed or nothing is highlighted. */
@@ -76,6 +86,7 @@ export function Select({
   onChange,
   disabled = false,
   size = 'field',
+  display,
   'aria-invalid': invalid,
   'aria-describedby': describedBy,
   'aria-label': ariaLabel,
@@ -223,8 +234,8 @@ export function Select({
         className={`${TRIGGER_CLASS[size]} disabled:cursor-not-allowed disabled:opacity-50`}
       >
         {selected?.swatch ? <Swatch hex={selected.swatch} /> : null}
-        <span className={size === 'field' ? 'min-w-0 flex-1 truncate' : 'tabular-nums'}>
-          {selected?.label ?? ''}
+        <span className={size === 'field' ? 'min-w-0 flex-1 truncate' : 'flex items-center gap-1.5 tabular-nums'}>
+          {display ?? selected?.label ?? ''}
         </span>
         <Chevron open={open} />
       </button>

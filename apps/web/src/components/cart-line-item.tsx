@@ -40,7 +40,9 @@ export function CartLineItem({ line }: CartLineItemProps) {
         ) : null}
       </Link>
 
-      <div className="flex flex-1 flex-col justify-between">
+      {/* `min-w-0` lets a long name wrap inside the column instead of pushing
+          the row past a phone's width. */}
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
         <div>
           <p className="text-ink-muted text-xs tracking-widest uppercase">{line.brand}</p>
           <Link
@@ -52,40 +54,46 @@ export function CartLineItem({ line }: CartLineItemProps) {
           <p className="text-ink-muted text-sm">{line.variantLabel}</p>
         </div>
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm">
-            <span aria-hidden="true" className="text-ink-muted">
-              {t('quantity')}
-            </span>
-            <Select
-              size="compact"
-              value={String(line.quantity)}
-              onChange={(quantity) => setQuantity(line.variantId, Number(quantity))}
-              options={Array.from({ length: limit }, (_, index) => {
-                const quantity = String(index + 1);
+        {/* The price shares the controls' row rather than a column of its own:
+            beside the name it took a third of a 375px screen and squeezed the
+            name onto three lines. It wraps under the controls when even this
+            row runs out of room. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex items-center gap-4 text-sm">
+            <div className="flex items-center gap-2">
+              <span aria-hidden="true" className="text-ink-muted">
+                {t('quantity')}
+              </span>
+              <Select
+                size="compact"
+                value={String(line.quantity)}
+                onChange={(quantity) => setQuantity(line.variantId, Number(quantity))}
+                options={Array.from({ length: limit }, (_, index) => {
+                  const quantity = String(index + 1);
 
-                return { value: quantity, label: quantity };
-              })}
-              aria-label={t('quantityLabel', {
-                product: line.productName,
-                variant: line.variantLabel,
-              })}
-            />
+                  return { value: quantity, label: quantity };
+                })}
+                aria-label={t('quantityLabel', {
+                  product: line.productName,
+                  variant: line.variantLabel,
+                })}
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => removeItem(line.variantId)}
+              className="text-ink-muted hover:text-ink hover:underline"
+            >
+              {t('remove')}
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => removeItem(line.variantId)}
-            className="text-ink-muted hover:text-ink text-sm hover:underline"
-          >
-            {t('remove')}
-          </button>
+          <p className="ml-auto font-medium whitespace-nowrap">
+            {money(line.unitPrice * line.quantity)}
+          </p>
         </div>
       </div>
-
-      <p className="text-sm font-medium whitespace-nowrap">
-        {money(line.unitPrice * line.quantity)}
-      </p>
     </li>
   );
 }

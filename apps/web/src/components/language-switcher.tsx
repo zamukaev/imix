@@ -3,6 +3,7 @@
 import { useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { LOCALES, type Locale } from '@imix/types';
+import { GlobeIcon } from '@/components/ui/icons';
 import { Select } from '@/components/ui/select';
 import { useCartRefresh } from '@/components/use-cart-refresh';
 import { usePathname, useRouter } from '@/i18n/navigation';
@@ -14,8 +15,18 @@ import { currencyForLocale } from '@/lib/currency';
  * before choosing that English also means dollars.
  */
 const OPTION_LABELS: Record<Locale, string> = {
-  ru: 'RU · ₽',
-  en: 'EN · $',
+  ru: 'Русский · ₽',
+  en: 'English · $',
+};
+
+/**
+ * What the closed control shows: the code alone, beside a globe. The bar sits
+ * among icons and has room for two letters, not for "Русский · ₽" — the full
+ * pair is one tap away in the list.
+ */
+const TRIGGER_LABELS: Record<Locale, string> = {
+  ru: 'RU',
+  en: 'EN',
 };
 
 /**
@@ -50,9 +61,15 @@ export function LanguageSwitcher({ current }: { current: Locale }) {
   }
 
   return (
-    <div className="flex flex-col items-end">
+    <div className="relative">
       <Select
-        size="compact"
+        size="bare"
+        display={
+          <>
+            <GlobeIcon />
+            {TRIGGER_LABELS[current]}
+          </>
+        }
         value={current}
         disabled={isPending}
         options={LOCALES.map((locale) => ({ value: locale, label: OPTION_LABELS[locale] }))}
@@ -61,7 +78,11 @@ export function LanguageSwitcher({ current }: { current: Locale }) {
       />
 
       {error ? (
-        <p role="alert" className="text-danger text-xs">
+        // Out of the flow, so a failed switch does not push the bar taller.
+        <p
+          role="alert"
+          className="text-danger bg-surface border-line absolute top-full right-0 mt-2 w-max max-w-60 rounded-lg border px-3 py-2 text-xs shadow-lg"
+        >
           {error}
         </p>
       ) : null}

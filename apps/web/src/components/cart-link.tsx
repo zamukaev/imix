@@ -3,6 +3,7 @@
 import { useEffect, useState, type PointerEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { CartPreview } from '@/components/cart-preview';
+import { BagIcon, ICON_CONTROL_CLASS } from '@/components/ui/icons';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useCartItemCount } from '@/stores/cart-store';
 
@@ -61,11 +62,8 @@ export function CartLink() {
 
   return (
     <div className="relative" onPointerEnter={openOnMouse} onPointerLeave={() => setOpen(false)}>
-      <Link
-        href="/cart"
-        className="text-ink-muted hover:text-ink flex items-center gap-1.5 text-sm transition-colors"
-      >
-        {t('cart')}
+      <Link href="/cart" aria-label={t('cart')} className={ICON_CONTROL_CLASS}>
+        <BagIcon />
         {itemCount > 0 && (
           <span
             // Polite, not assertive: adding something to the cart should be
@@ -74,7 +72,9 @@ export function CartLink() {
             // carries the sentence and the badge is hidden from the reader.
             role="status"
             aria-live="polite"
-            className="bg-ink text-surface inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-medium"
+            // Pinned to the bag's corner rather than beside it, so a count
+            // appearing does not shift the icons next to it.
+            className="bg-ink text-surface absolute top-0.5 right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-badge font-semibold tabular-nums"
           >
             <span className="sr-only">{t('cartItems', { count: itemCount })}</span>
             <span aria-hidden="true">{itemCount}</span>
