@@ -9,7 +9,7 @@ import {
   VariantFields,
   type VariantFieldErrors,
 } from '@/components/admin/variant-fields';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { FIELD_CLASS, Field, LEGEND_CLASS } from '@/components/ui/form-field';
 import { Select } from '@/components/ui/select';
@@ -655,6 +655,13 @@ export function ProductForm({ categories, product }: ProductFormProps) {
                 ? t('saveProduct')
                 : t('createProduct')}
         </Button>
+
+        <ButtonLink
+          href="/admin/products"
+          variant="ghost"
+        >
+          {t('cancel')}
+        </ButtonLink>
 
         {isEditing ? (
           <button

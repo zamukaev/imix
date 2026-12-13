@@ -10,7 +10,7 @@ import {
 } from '@imix/types';
 import { HomeTilePreview } from '@/components/admin/home-tile-preview';
 import { ImageUploader } from '@/components/admin/image-uploader';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { FIELD_CLASS, Field, LEGEND_CLASS } from '@/components/ui/form-field';
 import { Select } from '@/components/ui/select';
 import { useRouter } from '@/i18n/navigation';
@@ -268,6 +268,11 @@ export function HomeTileForm({ tile }: HomeTileFormProps) {
                 ? t('saveTile')
                 : t('createTile')}
         </Button>
+
+        {/* Leaves without saving: nothing typed here reaches the database. */}
+        <ButtonLink href="/admin/home-tiles" variant="ghost">
+          {t('cancel')}
+        </ButtonLink>
       </div>
     </div>
   );
