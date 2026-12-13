@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@imix/types';
 import { OrderSummaryCard } from '@/components/order-summary-card';
+import { SignOutButton } from '@/components/sign-out-button';
 import { ButtonLink } from '@/components/ui/button';
 import { getMe, getMyOrders } from '@/lib/api';
 import { formatDate } from '@/lib/format';
@@ -57,8 +58,9 @@ export default async function AccountPage() {
   }
 
   const auth = { accessToken: token };
-  const [t, user, orders] = await Promise.all([
+  const [t, tNav, user, orders] = await Promise.all([
     getTranslations('account'),
+    getTranslations('nav'),
     getMe(auth),
     getMyOrders(auth, context),
   ]);
@@ -71,7 +73,12 @@ export default async function AccountPage() {
       id={MAIN_CONTENT_ID}
       className="mx-auto max-w-3xl px-page-gutter py-section"
     >
-      <h1 className="text-headline font-semibold">{t('title')}</h1>
+      {/* Signing out lives here rather than in the header, where the account
+          is a single icon: this is the page that icon opens. */}
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="text-headline font-semibold">{t('title')}</h1>
+        <SignOutButton label={tNav('signOut')} />
+      </div>
 
       <section className="mt-16">
         <h2 className="text-subhead font-semibold">{t('detailsTitle')}</h2>

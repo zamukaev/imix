@@ -25,6 +25,9 @@ const MENU_PRODUCTS_PAGE_SIZE = 24;
  * below the whole bar and span the full width of the viewport rather than the
  * content column. `CartLink` positions its own preview and is unaffected.
  *
+ * Below `lg` the category toggle moves to the far right, after the cart, so
+ * the bar reads logo — controls — menu, the way a phone thumb expects it.
+ *
  * A failed product request empties that category's flyout rather than the
  * header: the link still works, it just opens nothing on hover.
  */
@@ -53,7 +56,7 @@ export async function SiteHeader() {
     <header className="border-line bg-surface/80 sticky top-0 z-10 border-b backdrop-blur">
       <nav
         aria-label={t('primary')}
-        className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-4 sm:gap-8"
+        className="mx-auto flex max-w-6xl items-center gap-5 px-6 py-3 sm:gap-8"
       >
         <Link href="/" aria-label={t('home')} className="shrink-0">
           <Logo priority className="h-5 w-auto sm:h-6" />
@@ -61,7 +64,10 @@ export async function SiteHeader() {
 
         <CategoryNav menus={menus} />
 
-        <div className="flex items-center gap-3 sm:gap-4">
+        {/* Icons rather than words: "Корзина" and "Аккаунт" next to a language
+            switcher overflowed a 375px screen. Each carries its name for a
+            screen reader, and the tooltip for a mouse. */}
+        <div className="ml-auto flex items-center gap-5 sm:gap-6">
           <LanguageSwitcher current={locale} />
           <AccountLink />
           <CartLink />

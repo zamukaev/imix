@@ -135,7 +135,9 @@ export function CategoryNav({ menus }: { menus: CategoryMenu[] }) {
   return (
     <div
       ref={rootRef}
-      className="flex flex-1 items-center"
+      // Last in the bar below `lg`, where all that is left of it is the menu
+      // toggle; in place between the logo and the controls above it.
+      className="order-last flex items-center lg:order-none lg:flex-1"
       onPointerEnter={clearTimer}
       onPointerLeave={leave}
       onBlur={(event) => {
@@ -210,7 +212,7 @@ export function CategoryNav({ menus }: { menus: CategoryMenu[] }) {
         onClick={() => setMobileOpen((wasOpen) => !wasOpen)}
         aria-expanded={mobileOpen}
         aria-controls="category-menu"
-        className="text-ink-muted hover:text-ink -m-2 p-2 transition-colors lg:hidden"
+        className="text-ink-muted hover:text-ink -m-2 rounded-full p-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-(--surface-ink)/20 lg:hidden"
       >
         <span className="sr-only">{t('menu')}</span>
         <svg

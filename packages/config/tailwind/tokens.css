@@ -74,6 +74,10 @@
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.35;
   --text-caption--letter-spacing: 0.06em;
+  /* The digit on the header's cart icon: small enough to sit on the bag's
+   * corner without covering it, set solid so it centres in a 1rem dot. */
+  --text-badge: 0.625rem;
+  --text-badge--line-height: 1;
   /* Buttons and nav. A notch above body text so a pill never looks cramped. */
   --text-control: 1.0625rem;
   --text-control--line-height: 1.2;
