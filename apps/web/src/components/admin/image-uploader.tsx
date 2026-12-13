@@ -50,6 +50,8 @@ export function ImageUploader({
     latestImages.current = images;
   }, [images]);
   const [error, setError] = useState<string | null>(null);
+  // The photo waiting for "yes". One at a time: a second ✕ moves the question.
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) {
@@ -100,6 +102,42 @@ export function ImageUploader({
               key={url}
               className="border-line bg-surface-alt relative w-24 overflow-hidden rounded-xl border"
             >
+              {/*
+                Asked on the photo itself rather than in a browser dialog. The ✕
+                is small and sits beside ↑, and removing the main photograph is
+                what leaves a catalogue card empty — one stray click should not
+                be enough. The removal still only reaches the database on Save.
+              */}
+              {confirming === url ? (
+                <div
+                  role="group"
+                  aria-label={t('confirmRemoveImage')}
+                  className="bg-surface/95 absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 p-1.5 text-center"
+                >
+                  <p className="text-xs leading-tight font-medium">{t('confirmRemoveImage')}</p>
+                  <div className="flex w-full flex-col gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirming(null);
+                        onChange(images.filter((other) => other !== url));
+                      }}
+                      className="bg-danger text-surface rounded-pill px-2 py-0.5 text-xs"
+                    >
+                      {t('confirmRemoveImageYes')}
+                    </button>
+                    <button
+                      type="button"
+                      // Focus lands here first: the safe answer is the default.
+                      autoFocus
+                      onClick={() => setConfirming(null)}
+                      className="border-line rounded-pill border px-2 py-0.5 text-xs"
+                    >
+                      {t('cancel')}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
               <Image
                 src={url}
                 unoptimized={isServedAsStored(url)}
@@ -130,7 +168,7 @@ export function ImageUploader({
                   <button
                     type="button"
                     disabled={disabled || busy}
-                    onClick={() => onChange(images.filter((other) => other !== url))}
+                    onClick={() => setConfirming(url)}
                     className="text-danger text-[0.625rem]"
                     aria-label={t('removeImage')}
                   >

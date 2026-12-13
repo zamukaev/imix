@@ -207,6 +207,8 @@
     "uploadImage": "Загрузить изображения",
     "uploading": "Загружаем…",
     "removeImage": "Убрать изображение",
+    "confirmRemoveImage": "Удалить фото?",
+    "confirmRemoveImageYes": "Удалить",
     "mainImage": "Главное",
     "makeMainImage": "Сделать главным",
     "noImages": "Изображений пока нет.",

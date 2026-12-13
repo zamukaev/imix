@@ -207,6 +207,8 @@
     "uploadImage": "Upload images",
     "uploading": "Uploading…",
     "removeImage": "Remove image",
+    "confirmRemoveImage": "Remove this photo?",
+    "confirmRemoveImageYes": "Remove",
     "mainImage": "Main",
     "makeMainImage": "Make this the main image",
     "noImages": "No images yet.",
