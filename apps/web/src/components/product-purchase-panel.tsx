@@ -6,7 +6,7 @@ import type { Currency, ProductVariantDto } from '@imix/types';
 import { useMoney } from '@/components/currency-provider';
 import { useProductColor } from '@/components/product-color-context';
 import { Button } from '@/components/ui/button';
-import { variantsForColor } from '@/lib/product-colors';
+import { imagesForColor, variantsForColor } from '@/lib/product-colors';
 import { useCartStore } from '@/stores/cart-store';
 
 const LOW_STOCK_THRESHOLD = 5;
@@ -42,7 +42,7 @@ export function ProductPurchasePanel({
   const t = useTranslations('product');
   const locale = useLocale();
   const money = useMoney();
-  const { selectedId: colorId } = useProductColor();
+  const { selectedId: colorId, selected: selectedColor, colors } = useProductColor();
   const [selectedId, setSelectedId] = useState(allVariants[0]?.id ?? '');
   const [justAdded, setJustAdded] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
@@ -74,7 +74,9 @@ export function ProductPurchasePanel({
       unitPrice: selected.price,
       currency,
       locale,
-      image,
+      // What the shopper was looking at when they pressed the button: the
+      // chosen finish, or the product's own photo for one without any.
+      image: imagesForColor(selectedColor, image ? [image] : [], colors)[0] ?? null,
       stock: selected.stock,
     });
 

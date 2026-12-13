@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ProductColorDto, ProductVariantDto } from '@imix/types';
 import {
+  coverImages,
   imagesForColor,
   initialColorId,
   shouldShowColorPicker,
@@ -61,6 +62,24 @@ describe('imagesForColor', () => {
 
   it('falls back for a colour that is not there at all', () => {
     expect(imagesForColor(undefined, ['/product.jpg'])).toEqual(['/product.jpg']);
+  });
+
+  it('borrows the first photographed finish when the product has no photos of its own', () => {
+    const colors = [color('bare'), color('shot', ['/shot.jpg'])];
+
+    expect(imagesForColor(colors[0], [], colors)).toEqual(['/shot.jpg']);
+  });
+});
+
+describe('coverImages', () => {
+  it('prefers the product’s own photographs', () => {
+    expect(coverImages(['/product.jpg'], [color('shot', ['/shot.jpg'])])).toEqual([
+      '/product.jpg',
+    ]);
+  });
+
+  it('is empty only when nothing anywhere has been photographed', () => {
+    expect(coverImages([], [color('bare')])).toEqual([]);
   });
 });
 
