@@ -11,8 +11,7 @@ type ResponseCookies = NextResponse['cookies'];
  * runs on a different origin, so its cookies would need `SameSite=None; Secure`
  * and would not survive local development. The storefront owns the browser
  * session instead — these two cookies are set by its own route handlers under
- * `/api/auth`, and unlike `imix-currency` they are `httpOnly`: no component ever
- * needs to read a token, and script that cannot read it cannot leak it.
+ * `/api/auth`, and they are `httpOnly`: no component ever needs to read a token, and script that cannot read it cannot leak it.
  */
 export const ACCESS_COOKIE = 'imix-access';
 export const REFRESH_COOKIE = 'imix-refresh';

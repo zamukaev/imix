@@ -247,11 +247,11 @@ photography arrives in Phase 4.
 nginx, the storefront, the API and Postgres — deployed from GitHub Actions
 through GHCR. It has its own document: [`DEPLOYMENT.md`](DEPLOYMENT.md).**
 
-That does **not** settle the 152-ФЗ question. The current host is AlphaVPS,
-which is Bulgarian: the law requires personal data of Russian citizens to be
-stored in Russia, and this shop stores accounts and orders. Moving to a Russian
-provider is a change of host, not a change of architecture — the compose file,
-the images and the workflow all move as they are — but it is still owed.
+The host is a Beget VPS in Russia, serving `imix-shop.ru`. That is what 152-ФЗ
+asks of a shop that stores Russian citizens' accounts and orders: the data lives
+in Russia. It moved there from a Bulgarian host in December 2026 without a
+change to the compose file, the images or the workflow — `DEPLOYMENT.md` §8 is
+the procedure.
 
 The rest of this section describes the **Vercel + Railway** layout, which is
 what staging can use and the fallback if that host is ever retired. Config for

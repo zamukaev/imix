@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { AdminVariantDto } from '@imix/types';
+import type { AdminColorDto, AdminVariantDto } from '@imix/types';
 import {
   colorProblems,
   emptyProductDraft,
   emptyVariantDraft,
+  needsColorSave,
+  restateSavedVariant,
   toCreateProductRequest,
   toProductRequest,
   toVariantRequest,
   variantDraftFrom,
+  withSavedColorState,
   type ColorDraft,
   type ProductDraft,
   type VariantDraft,
@@ -197,6 +200,7 @@ describe('toCreateProductRequest', () => {
 
 describe('colorProblems', () => {
   const colour = (patch: Partial<ColorDraft> = {}): ColorDraft => ({
+    key: 'new-1',
     slug: 'lavender',
     nameRu: 'Лавандовый',
     nameEn: 'Lavender',
@@ -231,5 +235,95 @@ describe('colorProblems', () => {
 
   it('requires both languages — a swatch labelled in one is half a shop', () => {
     expect(colorProblems([colour({ nameRu: '' })]).get(0)).toEqual({ nameRu: 'required' });
+  });
+});
+
+describe('needsColorSave', () => {
+  it('asks for the colours first when the variant picks one not yet saved', () => {
+    expect(needsColorSave({ colorSlug: 'lavender' }, ['black'])).toBe(true);
+  });
+
+  it('goes straight to the variant when its colour is already saved', () => {
+    expect(needsColorSave({ colorSlug: 'black' }, ['black'])).toBe(false);
+  });
+
+  it('goes straight to the variant when it has no colour', () => {
+    expect(needsColorSave({ colorSlug: '' }, [])).toBe(false);
+  });
+});
+
+function variantDto(overrides: Partial<AdminVariantDto> = {}): AdminVariantDto {
+  return {
+    id: 'v'.repeat(25),
+    sku: 'IP17P-256-BLK',
+    labelRu: '256 ГБ',
+    labelEn: '256GB',
+    colorId: null,
+    config: null,
+    priceRub: 14_999_000,
+    priceUsd: 109_900,
+    stock: 5,
+    sold: false,
+    ...overrides,
+  };
+}
+
+function colorDto(overrides: Partial<AdminColorDto> = {}): AdminColorDto {
+  return {
+    id: 'k'.repeat(25),
+    slug: 'lavender',
+    nameRu: 'Лавандовый',
+    nameEn: 'Lavender',
+    hex: '#c8b6e2',
+    images: [],
+    position: 0,
+    inUse: false,
+    ...overrides,
+  };
+}
+
+describe('restateSavedVariant', () => {
+  it('takes the saved row from the answer and keeps unsaved edits on the others', () => {
+    const drafts = [
+      variant({ id: 'a'.repeat(25), sku: 'A-1', stock: '5' }),
+      variant({ id: 'b'.repeat(25), sku: 'B-1', stock: '99' }),
+    ];
+    const answer = {
+      colors: [],
+      variants: [
+        variantDto({ id: 'a'.repeat(25), sku: 'A-1', stock: 7 }),
+        variantDto({ id: 'b'.repeat(25), sku: 'B-1', stock: 1 }),
+      ],
+    };
+
+    const result = restateSavedVariant(drafts, 0, 'A-1', answer);
+
+    expect(result[0]?.stock).toBe('7');
+    expect(result[1]?.stock).toBe('99');
+  });
+
+  it('finds a newly added row by its SKU and gives it its id', () => {
+    const drafts = [variant({ id: 'a'.repeat(25), sku: 'A-1' }), variant({ sku: 'NEW-1' })];
+    const answer = {
+      colors: [],
+      variants: [
+        variantDto({ id: 'a'.repeat(25), sku: 'A-1' }),
+        variantDto({ id: 'n'.repeat(25), sku: 'NEW-1' }),
+      ],
+    };
+
+    expect(restateSavedVariant(drafts, 1, 'NEW-1', answer)[1]?.id).toBe('n'.repeat(25));
+  });
+});
+
+describe('withSavedColorState', () => {
+  it('marks a colour in use without discarding an unsaved name edit', () => {
+    const drafts: ColorDraft[] = [
+      { key: 'new-1', slug: 'lavender', nameRu: 'Лаванда (правка)', nameEn: 'Lavender', hex: '#c8b6e2', images: [] },
+    ];
+
+    const [result] = withSavedColorState(drafts, { colors: [colorDto({ inUse: true })] });
+
+    expect(result).toMatchObject({ id: 'k'.repeat(25), inUse: true, nameRu: 'Лаванда (правка)' });
   });
 });

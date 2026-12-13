@@ -33,12 +33,36 @@ export function initialColorId(
  * A colour with no images of its own falls back to the product's. That is the
  * common case in a catalogue that has one photograph per product, and it is why
  * the swatch row is safe to turn on before every finish has been shot.
+ *
+ * A product sold by finish may have no photographs of its own at all, only on
+ * its colours. Then the last resort is the first finish that has been shot: a
+ * photograph of the same device in another colour beats an empty frame.
  */
 export function imagesForColor(
   color: ProductColorDto | undefined,
   productImages: readonly string[],
+  colors: readonly ProductColorDto[] = [],
 ): string[] {
-  return color && color.images.length > 0 ? [...color.images] : [...productImages];
+  if (color && color.images.length > 0) {
+    return [...color.images];
+  }
+
+  return coverImages(productImages, colors);
+}
+
+/**
+ * What stands for the product as a whole — a share preview, a line in the cart.
+ * Its own photographs, or else those of its first photographed finish.
+ */
+export function coverImages(
+  productImages: readonly string[],
+  colors: readonly Pick<ProductColorDto, 'images'>[],
+): string[] {
+  if (productImages.length > 0) {
+    return [...productImages];
+  }
+
+  return [...(colors.find((color) => color.images.length > 0)?.images ?? [])];
 }
 
 /**

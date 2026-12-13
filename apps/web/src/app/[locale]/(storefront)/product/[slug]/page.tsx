@@ -8,6 +8,7 @@ import { ProductMedia } from '@/components/product-media';
 import { ProductPurchasePanel } from '@/components/product-purchase-panel';
 import { Link, getPathname } from '@/i18n/navigation';
 import { getProductOrNull } from '@/lib/api';
+import { coverImages } from '@/lib/product-colors';
 import { alternatesFor } from '@/lib/seo';
 import { getRequestContext } from '@/lib/request-context';
 import { MAIN_CONTENT_ID } from '@/lib/main-content';
@@ -39,7 +40,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       title: t('titleTemplate', { page: product.name }),
       description: product.description,
       url: getPathname({ href: `/product/${slug}` as Route, locale }),
-      images: product.images,
+      // A product sold by finish may keep every photograph on its colours.
+      images: coverImages(product.images, product.colors),
     },
   };
 }

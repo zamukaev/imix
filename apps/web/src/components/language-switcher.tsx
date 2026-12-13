@@ -1,69 +1,64 @@
 'use client';
 
+import { useTransition } from 'react';
 import { useTranslations } from 'next-intl';
-import { LOCALES, type Currency, type Locale } from '@imix/types';
+import { LOCALES, type Locale } from '@imix/types';
+import { Select } from '@/components/ui/select';
 import { useCartRefresh } from '@/components/use-cart-refresh';
 import { usePathname, useRouter } from '@/i18n/navigation';
+import { currencyForLocale } from '@/lib/currency';
 
-/** What each language calls itself — never translated into the other one. */
-const LANGUAGE_NAMES: Record<Locale, string> = {
-  ru: 'RU',
-  en: 'EN',
-};
-
-type LanguageSwitcherProps = {
-  current: Locale;
-  /** Unchanged by this switcher, but the cart is re-fetched in both at once. */
-  currency: Currency;
+/**
+ * What each option says: the language as it calls itself, never translated
+ * into the other one, and the currency that comes with it — so the shopper sees
+ * before choosing that English also means dollars.
+ */
+const OPTION_LABELS: Record<Locale, string> = {
+  ru: 'RU · ₽',
+  en: 'EN · $',
 };
 
 /**
- * Switches language while staying on the same page.
+ * Switches language — and with it currency — while staying on the same page.
  *
- * The cart carries denormalised product names and variant labels, so it has to
- * be re-fetched too — otherwise a Russian page shows a cart full of English.
+ * The cart carries denormalised product names, variant labels and prices, so it
+ * is re-fetched in the new pair first, and the page only moves once that worked:
+ * a Russian page over a cart still priced in dollars is worse than staying put.
  */
-export function LanguageSwitcher({ current, currency }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ current }: { current: Locale }) {
   const t = useTranslations('nav');
   const router = useRouter();
   const pathname = usePathname();
   const { refresh, error } = useCartRefresh();
+  const [isPending, startTransition] = useTransition();
 
-  async function switchTo(locale: Locale) {
-    if (locale === current) {
+  async function switchTo(value: string) {
+    const locale = LOCALES.find((option) => option === value);
+
+    if (!locale || locale === current || isPending) {
       return;
     }
 
-    if (!(await refresh(locale, currency))) {
+    if (!(await refresh(locale, currencyForLocale(locale)))) {
       return;
     }
 
     // `usePathname` here returns the path with the locale prefix already
     // stripped and dynamic segments already filled in, so re-pushing it under a
     // different locale lands on the same page in the other language.
-    router.replace(pathname, { locale });
+    startTransition(() => router.replace(pathname, { locale }));
   }
 
   return (
     <div className="flex flex-col items-end">
-      <div className="flex items-center gap-1 text-sm" role="group" aria-label={t('language')}>
-        {LOCALES.map((locale) => (
-          <button
-            key={locale}
-            type="button"
-            lang={locale}
-            onClick={() => void switchTo(locale)}
-            aria-current={locale === current}
-            className={
-              locale === current
-                ? 'text-ink font-medium'
-                : 'text-ink-muted hover:text-ink transition-colors'
-            }
-          >
-            {LANGUAGE_NAMES[locale]}
-          </button>
-        ))}
-      </div>
+      <Select
+        size="compact"
+        value={current}
+        disabled={isPending}
+        options={LOCALES.map((locale) => ({ value: locale, label: OPTION_LABELS[locale] }))}
+        onChange={(value) => void switchTo(value)}
+        aria-label={t('language')}
+      />
 
       {error ? (
         <p role="alert" className="text-danger text-xs">

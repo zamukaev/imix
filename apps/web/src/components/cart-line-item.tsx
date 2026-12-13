@@ -4,6 +4,7 @@ import type { Route } from 'next';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useMoney } from '@/components/currency-provider';
+import { Select } from '@/components/ui/select';
 import { Link } from '@/i18n/navigation';
 import { lineLimit, type CartLine } from '@/lib/cart';
 import { useCartStore } from '@/stores/cart-store';
@@ -52,24 +53,25 @@ export function CartLineItem({ line }: CartLineItemProps) {
         </div>
 
         <div className="flex items-center justify-between">
-          <label className="flex items-center gap-2 text-sm">
-            <span className="text-ink-muted">{t('quantity')}</span>
-            <select
-              value={line.quantity}
-              onChange={(event) => setQuantity(line.variantId, Number(event.target.value))}
-              className="border-line rounded-lg border px-2 py-1"
+          <div className="flex items-center gap-2 text-sm">
+            <span aria-hidden="true" className="text-ink-muted">
+              {t('quantity')}
+            </span>
+            <Select
+              size="compact"
+              value={String(line.quantity)}
+              onChange={(quantity) => setQuantity(line.variantId, Number(quantity))}
+              options={Array.from({ length: limit }, (_, index) => {
+                const quantity = String(index + 1);
+
+                return { value: quantity, label: quantity };
+              })}
               aria-label={t('quantityLabel', {
                 product: line.productName,
                 variant: line.variantLabel,
               })}
-            >
-              {Array.from({ length: limit }, (_, index) => index + 1).map((quantity) => (
-                <option key={quantity} value={quantity}>
-                  {quantity}
-                </option>
-              ))}
-            </select>
-          </label>
+            />
+          </div>
 
           <button
             type="button"

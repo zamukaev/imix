@@ -103,12 +103,12 @@ export function ProductMedia({
   productName,
 }: ProductMediaProps) {
   const t = useTranslations('product');
-  const { selected } = useProductColor();
+  const { selected, colors } = useProductColor();
 
   // Choosing a finish re-points the gallery at that finish's photographs. A
   // colour that has none falls back to the product's, which is the usual case
   // until each one has been shot.
-  const images = imagesForColor(selected, productImages);
+  const images = imagesForColor(selected, productImages, colors);
   const plan = planProductMedia({ images, model3dUrl });
   const [mode, setMode] = useState<ProductMediaMode>(plan.initialMode);
   const { ref: wellRef, hasSize } = useHasSize();

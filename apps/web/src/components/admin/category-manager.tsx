@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { AdminCategoryDto } from '@imix/types';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { FIELD_CLASS, Field, LEGEND_CLASS } from '@/components/ui/form-field';
 import { useRouter } from '@/i18n/navigation';
 import {
@@ -56,6 +57,8 @@ export function CategoryManager({ categories }: { categories: AdminCategoryDto[]
       setPending(false);
     }
   };
+
+  const doomed = categories.find((category) => category.id === confirming);
 
   const isComplete = (draft: Draft) =>
     draft.slug.trim() !== '' && draft.nameRu.trim() !== '' && draft.nameEn.trim() !== '';
@@ -146,42 +149,15 @@ export function CategoryManager({ categories }: { categories: AdminCategoryDto[]
                     {t('categoryProducts', { count: category.productCount })}
                   </span>
 
-                  {confirming === category.id ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={pending}
-                        onClick={() =>
-                          void run(async () => {
-                            await deleteAdminCategory(category.id);
-                            setConfirming(null);
-                          })
-                        }
-                        className="text-danger ml-auto text-xs font-medium hover:underline"
-                      >
-                        {t('confirmDeleteCategory')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirming(null)}
-                        className="text-ink-muted text-xs hover:underline"
-                      >
-                        {t('cancel')}
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={pending || category.productCount > 0}
-                      onClick={() => setConfirming(category.id)}
-                      title={
-                        category.productCount > 0 ? t('categoryNotEmpty') : undefined
-                      }
-                      className="text-danger ml-auto text-xs hover:underline disabled:opacity-40"
-                    >
-                      {t('delete')}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    disabled={pending || category.productCount > 0}
+                    onClick={() => setConfirming(category.id)}
+                    title={category.productCount > 0 ? t('categoryNotEmpty') : undefined}
+                    className="text-danger ml-auto text-xs hover:underline disabled:opacity-40"
+                  >
+                    {t('delete')}
+                  </button>
                 </div>
               </li>
             );
@@ -194,6 +170,22 @@ export function CategoryManager({ categories }: { categories: AdminCategoryDto[]
           {error}
         </p>
       ) : null}
+
+      <ConfirmDialog
+        open={doomed !== undefined}
+        title={t('confirmDeleteCategory', { name: doomed?.nameRu ?? '' })}
+        description={t('confirmIrreversible')}
+        confirmLabel={t('confirmDeleteYes')}
+        pending={pending}
+        onCancel={() => setConfirming(null)}
+        onConfirm={() => {
+          const id = confirming ?? '';
+
+          // Closed whatever the answer: a refusal is shown on the page, which
+          // the open dialog would keep out of reach.
+          void run(() => deleteAdminCategory(id)).then(() => setConfirming(null));
+        }}
+      />
     </div>
   );
 }
