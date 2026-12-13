@@ -10,6 +10,7 @@ import {
   type VariantFieldErrors,
 } from '@/components/admin/variant-fields';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { FIELD_CLASS, Field, LEGEND_CLASS } from '@/components/ui/form-field';
 import { Select } from '@/components/ui/select';
 import { useRouter } from '@/i18n/navigation';
@@ -50,6 +51,12 @@ type ProductFormProps = {
 };
 
 type ProductFieldErrors = Partial<Record<ProductField, DraftProblem>>;
+
+/** What the open "are you sure?" is about — one question at a time. */
+type PendingRemoval =
+  | { kind: 'product' }
+  | { kind: 'variant'; index: number }
+  | { kind: 'color'; key: string };
 
 /**
  * Create and edit, in one component — they differ by how variants are saved,
@@ -93,7 +100,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [removal, setRemoval] = useState<PendingRemoval | null>(null);
   // Photos still on their way up, across every uploader on the page. Saving
   // while one is would store the list without it.
   const [uploads, setUploads] = useState(0);
@@ -328,6 +335,60 @@ export function ProductForm({ categories, product }: ProductFormProps) {
       router.refresh();
     });
 
+  const removalCopy = (): { title: string; description: string; confirmLabel: string } => {
+    const confirmLabel = t('confirmDeleteYes');
+
+    switch (removal?.kind) {
+      case 'color': {
+        const color = draft.colors.find((other) => other.key === removal.key);
+
+        return {
+          title: t('confirmRemoveColor', { name: color?.nameRu ?? '' }),
+          description: t('confirmRemoveColorHint'),
+          confirmLabel,
+        };
+      }
+      case 'variant':
+        return {
+          title: t('confirmRemoveVariant'),
+          // A row never saved is only dropped from the form; one in the
+          // database is deleted there and then.
+          description: variants[removal.index]?.id ? t('confirmIrreversible') : '',
+          confirmLabel,
+        };
+      default:
+        return {
+          title: t('confirmDeleteProduct', { name: product?.nameRu ?? '' }),
+          description: t('confirmIrreversible'),
+          confirmLabel,
+        };
+    }
+  };
+
+  const confirmRemoval = () => {
+    if (removal === null) {
+      return;
+    }
+
+    // Closed whatever the answer: a refusal is shown on the page, which the
+    // open dialog would keep out of reach.
+    const done = () => setRemoval(null);
+
+    switch (removal.kind) {
+      case 'color':
+        removeColor(removal.key);
+        done();
+
+        return;
+      case 'variant':
+        void removeVariant(removal.index).then(done);
+
+        return;
+      case 'product':
+        void removeProduct().then(done);
+    }
+  };
+
   const productMessage = (field: ProductField): string | undefined =>
     productErrors[field] === undefined ? undefined : tValidation('required');
 
@@ -486,7 +547,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
                   disabled={pending}
                   idPrefix={`color-${index}`}
                   onChange={(patch) => patchColor(color.key, patch)}
-                  onRemove={() => removeColor(color.key)}
+                  onRemove={() => setRemoval({ kind: 'color', key: color.key })}
                   onUploadingChange={trackUpload}
                 />
               </li>
@@ -550,7 +611,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
                   <button
                     type="button"
                     disabled={pending || (!isEditing && variants.length === 1)}
-                    onClick={() => void removeVariant(index)}
+                    onClick={() => setRemoval({ kind: 'variant', index })}
                     className="text-danger text-xs hover:underline disabled:opacity-40"
                   >
                     {t('removeVariant')}
@@ -596,36 +657,24 @@ export function ProductForm({ categories, product }: ProductFormProps) {
         </Button>
 
         {isEditing ? (
-          confirmingDelete ? (
-            <>
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => void removeProduct()}
-                className="text-danger text-sm font-medium hover:underline"
-              >
-                {t('confirmDeleteProduct')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(false)}
-                className="text-ink-muted text-sm hover:underline"
-              >
-                {t('cancel')}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setConfirmingDelete(true)}
-              className="text-danger ml-auto text-sm hover:underline"
-            >
-              {t('deleteProduct')}
-            </button>
-          )
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => setRemoval({ kind: 'product' })}
+            className="text-danger ml-auto text-sm hover:underline"
+          >
+            {t('deleteProduct')}
+          </button>
         ) : null}
       </div>
+
+      <ConfirmDialog
+        open={removal !== null}
+        {...removalCopy()}
+        pending={pending}
+        onCancel={() => setRemoval(null)}
+        onConfirm={confirmRemoval}
+      />
     </div>
   );
 }

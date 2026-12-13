@@ -5,6 +5,7 @@ import type { Route } from 'next';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { AdminHomeTileDto, TileMoveDirection } from '@imix/types';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Link, useRouter } from '@/i18n/navigation';
 import { deleteAdminHomeTile, moveAdminHomeTile } from '@/lib/admin-api';
 import { toUserMessage } from '@/lib/api';
@@ -47,6 +48,8 @@ export function HomeTileList({ tiles }: { tiles: AdminHomeTileDto[] }) {
 
   const move = (id: string, direction: TileMoveDirection) =>
     run(id, () => moveAdminHomeTile(id, direction));
+
+  const doomed = tiles.find((tile) => tile.id === confirming);
 
   if (tiles.length === 0) {
     return <p className="text-ink-muted mt-12">{t('noTiles')}</p>;
@@ -115,43 +118,34 @@ export function HomeTileList({ tiles }: { tiles: AdminHomeTileDto[] }) {
                 {t('edit')}
               </Link>
 
-              {confirming === tile.id ? (
-                <>
-                  <button
-                    type="button"
-                    disabled={pending !== null}
-                    onClick={() =>
-                      void run(tile.id, async () => {
-                        await deleteAdminHomeTile(tile.id);
-                        setConfirming(null);
-                      })
-                    }
-                    className="text-danger text-xs font-medium hover:underline"
-                  >
-                    {t('confirmDeleteTile')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirming(null)}
-                    className="text-ink-muted text-xs hover:underline"
-                  >
-                    {t('cancel')}
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  disabled={pending !== null}
-                  onClick={() => setConfirming(tile.id)}
-                  className="text-danger text-xs hover:underline disabled:opacity-40"
-                >
-                  {t('delete')}
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={pending !== null}
+                onClick={() => setConfirming(tile.id)}
+                className="text-danger text-xs hover:underline disabled:opacity-40"
+              >
+                {t('delete')}
+              </button>
             </div>
           </li>
         ))}
       </ul>
+
+      <ConfirmDialog
+        open={doomed !== undefined}
+        title={t('confirmDeleteTile', { name: doomed?.headlineRu ?? '' })}
+        description={t('confirmIrreversible')}
+        confirmLabel={t('confirmDeleteYes')}
+        pending={pending !== null}
+        onCancel={() => setConfirming(null)}
+        onConfirm={() => {
+          const id = confirming ?? '';
+
+          // Closed whatever the answer: a refusal is shown on the page, which
+          // the open dialog would keep out of reach.
+          void run(id, () => deleteAdminHomeTile(id)).then(() => setConfirming(null));
+        }}
+      />
     </div>
   );
 }
