@@ -29,6 +29,12 @@ export const TILE_SURFACE_CLASS: Record<TileSurface, string> = {
 type TileSize = 'full' | 'half';
 
 /**
+ * The `tile-cover` variant's media query, for the image's `sizes` — a string
+ * there cannot reference CSS. Kept in step with `globals.css`.
+ */
+const TILE_COVER_MEDIA = '(min-width: 77rem) and (min-aspect-ratio: 141 / 100)';
+
+/**
  * A half tile keeps the full tile's proportions one step down the scale, rather
  * than shrinking the same type — which is what stops a pair from looking like a
  * squeezed hero.
@@ -37,8 +43,13 @@ const SIZES: Record<
   TileSize,
   {
     section: string;
-    /** Below `sm` a tile with artwork is as tall as its copy plus the band. */
+    /** Outside `tile-cover` a tile with artwork is as tall as copy plus band. */
     sectionWithMedia: string;
+    /**
+     * What the artwork is drawn at. Covering, the tile's own width; as a band,
+     * the 8:5 window holds up to ~2.7 tile widths of a hero, so ask for that.
+     */
+    mediaSizes: string;
     headline: string;
     subhead: string;
     pad: string;
@@ -46,7 +57,8 @@ const SIZES: Record<
 > = {
   full: {
     section: 'min-h-tile',
-    sectionWithMedia: 'sm:min-h-tile',
+    sectionWithMedia: 'tile-cover:min-h-tile',
+    mediaSizes: `${TILE_COVER_MEDIA} 100vw, 270vw`,
     // Display type only from `lg` up. Not a wrapping concern — it is the copy
     // *block* height: at 72px the headline, subhead and pills together outgrow
     // the top ~39% of the tile that the artwork reserves for them, and the
@@ -58,7 +70,9 @@ const SIZES: Record<
   },
   half: {
     section: 'min-h-tile-half',
-    sectionWithMedia: 'sm:min-h-tile-half',
+    sectionWithMedia: 'tile-cover:min-h-tile-half',
+    // Side by side from `sm`, so a band is half the screen there.
+    mediaSizes: `${TILE_COVER_MEDIA} 50vw, (min-width: 40rem) 135vw, 270vw`,
     headline: 'text-subhead lg:text-headline',
     subhead: 'text-base lg:text-lg',
     pad: 'px-6 pt-12 sm:pt-16',
@@ -108,7 +122,7 @@ export function Tile({
       className={[
         'relative flex flex-col items-center overflow-hidden text-center',
         TILE_SURFACE_CLASS[surface],
-        scale.section,
+        media ? scale.sectionWithMedia : scale.section,
       ].join(' ')}
     >
       {media ? (
@@ -126,25 +140,29 @@ export function Tile({
         // any tile and its intrinsic size is not the point — the tile's own box
         // is.
         //
-        // Below `sm` that stops working: a phone tile is portrait, and covering
-        // it with a 4:1 banner keeps only the middle tenth — the device is cut
-        // off at both sides. There the artwork becomes a band in the flow,
-        // a fixed gap under the actions (`order-last`, so the DOM order that
-        // keeps the copy painted above the artwork on wider screens stays).
-        // It is rendered `tile-art-sm` tall, short enough that the whole device
-        // fits the width, and shown `tile-media-sm` tall from the bottom, which
-        // trims the empty headroom the banners keep for desktop copy. The
-        // artwork is wider than the viewport, hence the fixed `sizes` hint.
-        <div className="relative order-last mt-tile-media-gap-sm h-tile-media-sm w-full overflow-hidden sm:absolute sm:inset-0 sm:order-none sm:mt-0 sm:h-auto">
-          <div className="absolute inset-x-0 bottom-0 h-tile-art-sm sm:inset-0 sm:h-auto">
+        // That needs a tile wide for its height (`tile-cover`, defined in
+        // `globals.css`); on a phone, a tablet or a 1024 laptop, covering with a
+        // 4:1 banner keeps only a middle slice and the device is cut off at
+        // both sides. There the artwork becomes a band in the flow, under the
+        // actions (`order-last`, so the DOM order that keeps the copy painted
+        // above the artwork when covering stays), and the tile is only as tall
+        // as copy plus band. `mt-auto` pins the band to the foot of the tile,
+        // so two halves side by side end level even when one has more copy.
+        //
+        // The band is sized by the tile's *width*: the artwork is covered into
+        // a `tile-art-sm` window and only the lower `tile-media-sm` of it is
+        // shown, trimming the headroom the banners keep for desktop copy. See
+        // the tokens for the numbers.
+        <div className="relative order-last mt-auto aspect-tile-media-sm w-full overflow-hidden tile-cover:absolute tile-cover:inset-0 tile-cover:order-none tile-cover:aspect-auto">
+          <div className="absolute inset-x-0 bottom-0 aspect-tile-art-sm tile-cover:inset-0 tile-cover:aspect-auto">
             <Image
               src={media.src}
               unoptimized={isServedAsStored(media.src)}
               alt={media.alt}
               fill
-              sizes="(min-width: 640px) 100vw, 1700px"
+              sizes={scale.mediaSizes}
               priority={media.priority}
-              className="object-cover object-bottom sm:object-center"
+              className="object-cover object-bottom tile-cover:object-center"
             />
           </div>
         </div>
@@ -154,6 +172,8 @@ export function Tile({
         className={[
           'relative flex flex-col items-center',
           scale.pad,
+          // The air between the actions and a band under them.
+          media ? 'pb-tile-media-gap-sm tile-cover:pb-0' : '',
         ].join(' ')}
       >
         <Heading

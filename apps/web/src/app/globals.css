@@ -11,6 +11,22 @@
 }
 
 /**
+ * Where a tile's artwork can cover the whole tile (ARCHITECTURE.md §5.1).
+ *
+ * Not a width breakpoint: what decides it is the tile's *proportion*. A 4.35:1
+ * hero covered into a tile keeps only the share of its width that the tile's
+ * aspect allows, and the widest device in the banners spans 33 % of the frame —
+ * so the tile has to be at least 1.6:1. A full tile is `max(88svh, 48rem)` tall,
+ * which turns 1.6:1 into two conditions on the viewport: 76.8rem wide, and
+ * 1.6 × 0.88 ≈ 1.41 times as wide as it is tall. Below that — phones, tablets,
+ * a 1024 laptop, a tall window — the artwork is a band under the copy instead.
+ *
+ * Kept in step with `TILE_COVER_MEDIA` in `components/ui/tile.tsx`, which
+ * passes the same condition to the image's `sizes`.
+ */
+@custom-variant tile-cover (@media (min-width: 77rem) and (min-aspect-ratio: 141 / 100));
+
+/**
  * A scrolling row without a scrollbar drawn across it.
  *
  * Only for rows that say they scroll by other means — the model rail cuts its

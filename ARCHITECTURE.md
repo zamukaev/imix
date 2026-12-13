@@ -631,16 +631,23 @@ The rules that make it work, and that we adopt:
   preserves the vertical placement the photographer framed. The tile's own
   `surface` then only decides the text colour, and shows as the ground on a tile
   that has no image yet.
-- **Except below `sm`.** A phone tile is portrait, and a 2:1–4:1 banner covering
-  it keeps only its middle tenth — the device is cut at both sides. There the
+- **Except where the tile is not wide enough.** Covering keeps only the share
+  of a banner's width that the tile's proportion allows, and the widest device
+  spans a third of its frame, so covering needs a tile of at least 1.6:1. That
+  is the `tile-cover` variant in `globals.css` — a condition on the viewport's
+  width *and* aspect ratio, not a width breakpoint, because a 768 tablet, a 1024
+  laptop and a tall desktop window all fall short of it. Everywhere else the
   tile is as tall as its content: copy, a fixed gap
   (`--spacing-tile-media-gap-sm`), then the artwork as a band in the flow. The
-  band renders the artwork short enough that the whole device fits the width
-  (`--spacing-tile-art-sm`) and shows only its lower part
-  (`--spacing-tile-media-sm`), trimming the headroom the banner keeps for desktop
-  copy — otherwise that headroom reads as a hole between the buttons and the
-  device. This is the one place the seam from "one surface" is accepted: a faint
-  colour step beats a device with no edges.
+  band is sized from the screen *width*, not a fixed height: the artwork is
+  covered into an 8:5 window (`--aspect-tile-art-sm`), which keeps the central
+  ~37 % of a 4.35:1 hero and the whole width of a squarer promo, and only the
+  lower part of that window is shown (`--aspect-tile-media-sm`), trimming the
+  headroom the banner keeps for desktop copy — otherwise that headroom reads as
+  a hole between the buttons and the device. A fixed height only ever fitted
+  the banners it was measured on: a device spanning a third of the frame came
+  out cut at both sides. This is the one place the seam from "one surface" is
+  accepted: a faint colour step beats a device with no edges.
 
 ### 5.1.1 Primitives
 
