@@ -7,6 +7,8 @@ import { PrismaService } from '../src/prisma/prisma.service';
 
 /** Namespaced so the fixture is unmistakable, and removable, in a seeded database. */
 const UNTAGGED_SLUG = 'e2e-products-untagged';
+const BY_FINISH_SLUG = 'e2e-products-by-finish';
+const FINISH_PHOTO = '/uploads/e2e-by-finish.webp';
 
 // Needs the seeded database: `docker compose up -d db && pnpm --filter api db:seed`.
 describe('products endpoints', () => {
@@ -30,7 +32,7 @@ describe('products endpoints', () => {
 
   afterAll(async () => {
     await app.get(PrismaService).product.deleteMany({
-      where: { slug: UNTAGGED_SLUG },
+      where: { slug: { in: [UNTAGGED_SLUG, BY_FINISH_SLUG] } },
     });
     await app.close();
   });
@@ -150,6 +152,59 @@ describe('products endpoints', () => {
 
       expect(response.body.tagline).toBeNull();
       expect(response.body.navImage).toBeNull();
+    });
+
+    it('covers a product with no photos of its own by its first photographed finish', async () => {
+      const prisma = app.get(PrismaService);
+      const category = await prisma.category.findUniqueOrThrow({
+        where: { slug: 'accessories' },
+        select: { id: true },
+      });
+
+      await prisma.product.create({
+        data: {
+          slug: BY_FINISH_SLUG,
+          nameRu: 'По цветам',
+          nameEn: 'By finish',
+          descriptionRu: 'Тестовый товар.',
+          descriptionEn: 'A test product.',
+          brand: 'Apple',
+          categoryId: category.id,
+          basePriceRub: 100,
+          basePriceUsd: 100,
+          images: [],
+          colors: {
+            create: [
+              { slug: 'bare', nameRu: 'Без фото', nameEn: 'Bare', hex: '#000000', position: 0 },
+              {
+                slug: 'shot',
+                nameRu: 'С фото',
+                nameEn: 'Shot',
+                hex: '#ffffff',
+                position: 1,
+                images: [FINISH_PHOTO],
+              },
+            ],
+          },
+        },
+      });
+
+      const [list, detail] = await Promise.all([
+        request(app.getHttpServer())
+          .get('/products')
+          .query({ category: 'accessories', pageSize: 60 })
+          .expect(200),
+        request(app.getHttpServer()).get(`/products/${BY_FINISH_SLUG}`).expect(200),
+      ]);
+
+      const card = list.body.items.find(
+        (item: { slug: string }) => item.slug === BY_FINISH_SLUG,
+      );
+
+      expect(card.images).toEqual([FINISH_PHOTO]);
+      // The detail page keeps the product's own list: its gallery follows the
+      // chosen colour, and borrowing a photo would show the wrong finish.
+      expect(detail.body.images).toEqual([]);
     });
 
     // `accessories` rather than one of the product lines: "iPhone" and "Mac"

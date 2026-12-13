@@ -42,6 +42,12 @@ const listSelect = {
   featured: true,
   category: { select: { slug: true, nameRu: true, nameEn: true } },
   group: { select: { slug: true, nameRu: true, nameEn: true } },
+  // Only for the cover: a product sold by finish may keep its photographs on
+  // its colours and none on itself. See `coverImages`.
+  colors: {
+    select: { images: true },
+    orderBy: [{ position: 'asc' }, { slug: 'asc' }],
+  },
 } satisfies Prisma.ProductSelect;
 
 const variantSelect = {
@@ -148,6 +154,9 @@ export class ProductsService {
         en: product.descriptionEn,
       }),
       model3dUrl: product.model3dUrl,
+      // The gallery's own fallback for a colour without photographs. Borrowing
+      // another finish's photo here would show a shopper the wrong colour.
+      images: product.images,
       colors: product.colors.map((color) => toColor(color, locale)),
       variants: product.variants.map((variant) =>
         toVariant(variant, locale, currency),
@@ -176,7 +185,7 @@ function toListItem(
       USD: product.basePriceUsd,
     }),
     currency,
-    images: product.images,
+    images: coverImages(product),
     navImage: product.navImageUrl,
     featured: product.featured,
     category: {
@@ -196,6 +205,22 @@ function toListItem(
         }
       : null,
   };
+}
+
+/**
+ * The photographs a card shows for a product.
+ *
+ * A product sold by finish often has its photographs on its colours and none of
+ * its own — the detail page is fine with that, since its gallery follows the
+ * chosen colour, but a catalogue card would be an empty white square. Such a
+ * product is shown by its first photographed finish instead.
+ */
+function coverImages(product: Pick<ProductListRow, 'images' | 'colors'>): string[] {
+  if (product.images.length > 0) {
+    return product.images;
+  }
+
+  return product.colors.find((color) => color.images.length > 0)?.images ?? [];
 }
 
 function toVariant(

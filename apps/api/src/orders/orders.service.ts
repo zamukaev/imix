@@ -56,6 +56,7 @@ const orderSelect = {
           sku: true,
           labelRu: true,
           labelEn: true,
+          color: { select: { images: true } },
           product: {
             select: { slug: true, nameRu: true, nameEn: true, images: true },
           },
@@ -415,7 +416,9 @@ function toOrderItemDto(
       ru: item.variant.labelRu,
       en: item.variant.labelEn,
     }),
-    image: item.variant.product.images[0] ?? null,
+    // The finish that was bought, when it has a photograph — an order for the
+    // blue one should not show the black one.
+    image: item.variant.color?.images[0] ?? item.variant.product.images[0] ?? null,
     quantity: item.quantity,
     priceAtPurchase: item.priceAtPurchase,
   };
