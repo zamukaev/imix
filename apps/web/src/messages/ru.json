@@ -69,7 +69,11 @@
     "quantity": "Кол-во",
     "quantityLabel": "Количество: {product}, {variant}",
     "remove": "Удалить",
-    "refreshFailed": "Не удалось обновить корзину. Обновите страницу."
+    "refreshFailed": "Не удалось обновить корзину. Обновите страницу.",
+    "previewLabel": "Содержимое корзины",
+    "lineQuantity": "Кол-во: {count}",
+    "moreLines": "{count, plural, one {И ещё # позиция} few {И ещё # позиции} many {И ещё # позиций} other {И ещё # позиции}}",
+    "viewCart": "Перейти в корзину"
   },
   "checkout": {
     "title": "Оформление заказа",

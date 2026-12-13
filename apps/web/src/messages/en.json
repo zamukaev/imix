@@ -69,7 +69,11 @@
     "quantity": "Qty",
     "quantityLabel": "Quantity for {product}, {variant}",
     "remove": "Remove",
-    "refreshFailed": "The cart could not be updated. Please reload the page."
+    "refreshFailed": "The cart could not be updated. Please reload the page.",
+    "previewLabel": "Cart contents",
+    "lineQuantity": "Qty: {count}",
+    "moreLines": "{count, plural, one {And # more item} other {And # more items}}",
+    "viewCart": "View cart"
   },
   "checkout": {
     "title": "Checkout",
