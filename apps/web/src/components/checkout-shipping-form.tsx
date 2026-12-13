@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { FIELD_CLASS, Field, LEGEND_CLASS } from '@/components/ui/form-field';
+import { Select } from '@/components/ui/select';
 import {
   SHIPPING_COUNTRY_CODES,
   type ShippingFieldErrors,
@@ -38,6 +40,9 @@ export function CheckoutShippingForm({
   const t = useTranslations('checkout');
   const locale = useLocale();
   const busy = isPending || disabledReason !== null;
+  // The one controlled field: the custom select keeps its value in state and
+  // hands it to the action through a hidden input of the same name.
+  const [country, setCountry] = useState(defaults.country);
 
   return (
     <form action={action} noValidate className="space-y-8">
@@ -121,18 +126,15 @@ export function CheckoutShippingForm({
 
           <Field name="country" label={t('country')} error={fieldErrors.country}>
             {(props) => (
-              <select
+              <Select
                 {...props}
-                autoComplete="country"
-                defaultValue={defaults.country}
-                className={FIELD_CLASS}
-              >
-                {SHIPPING_COUNTRY_CODES.map((code) => (
-                  <option key={code} value={code}>
-                    {formatCountry(code, locale)}
-                  </option>
-                ))}
-              </select>
+                value={country}
+                onChange={setCountry}
+                options={SHIPPING_COUNTRY_CODES.map((code) => ({
+                  value: code,
+                  label: formatCountry(code, locale),
+                }))}
+              />
             )}
           </Field>
         </div>

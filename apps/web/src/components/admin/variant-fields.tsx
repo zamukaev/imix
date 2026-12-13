@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { FIELD_CLASS, Field } from '@/components/ui/form-field';
+import { Select } from '@/components/ui/select';
 import type {
   ColorDraft,
   DraftProblem,
@@ -117,20 +118,24 @@ export function VariantFields({
         error={message('colorSlug')}
       >
         {(props) => (
-          <select
+          <Select
             {...props}
             disabled={disabled || colors.length === 0}
             value={draft.colorSlug}
-            onChange={(event) => onChange({ colorSlug: event.target.value })}
-            className={FIELD_CLASS}
-          >
-            <option value="">{t('colorNone')}</option>
-            {colors.map((color) => (
-              <option key={color.slug} value={color.slug}>
-                {color.nameRu || color.slug}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: t('colorNone') },
+              // A colour still being typed has no slug yet, and an option
+              // without a value would be indistinguishable from "none".
+              ...colors
+                .filter((color) => color.slug.trim().length > 0)
+                .map((color) => ({
+                  value: color.slug,
+                  label: color.nameRu || color.slug,
+                  swatch: /^#[0-9a-fA-F]{6}$/.test(color.hex) ? color.hex : undefined,
+                })),
+            ]}
+            onChange={(colorSlug) => onChange({ colorSlug })}
+          />
         )}
       </Field>
       {text('config', t('config'), t('optional'))}

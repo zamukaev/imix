@@ -11,6 +11,7 @@ import {
 } from '@/components/admin/variant-fields';
 import { Button } from '@/components/ui/button';
 import { FIELD_CLASS, Field, LEGEND_CLASS } from '@/components/ui/form-field';
+import { Select } from '@/components/ui/select';
 import { useRouter } from '@/i18n/navigation';
 import {
   addAdminVariant,
@@ -296,23 +297,18 @@ export function ProductForm({ categories, product }: ProductFormProps) {
             error={productMessage('categoryId')}
           >
             {(props) => (
-              <select
+              <Select
                 {...props}
                 disabled={pending}
                 value={draft.categoryId}
+                options={categories.map((category) => ({
+                  value: category.id,
+                  label: `${category.nameRu} · ${category.nameEn}`,
+                }))}
                 // Moving a product resets its tab: groups belong to one
                 // category, and keeping the old id would be a 400 on save.
-                onChange={(event) =>
-                  patchDraft({ categoryId: event.target.value, groupId: '' })
-                }
-                className={FIELD_CLASS}
-              >
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.nameRu} · {category.nameEn}
-                  </option>
-                ))}
-              </select>
+                onChange={(categoryId) => patchDraft({ categoryId, groupId: '' })}
+              />
             )}
           </Field>
 
@@ -325,20 +321,19 @@ export function ProductForm({ categories, product }: ProductFormProps) {
               error={productMessage('groupId')}
             >
               {(props) => (
-                <select
+                <Select
                   {...props}
                   disabled={pending}
                   value={draft.groupId}
-                  onChange={(event) => patchDraft({ groupId: event.target.value })}
-                  className={FIELD_CLASS}
-                >
-                  <option value="">{t('groupNone')}</option>
-                  {groups.map((group) => (
-                    <option key={group.id} value={group.id}>
-                      {group.nameRu} · {group.nameEn}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: '', label: t('groupNone') },
+                    ...groups.map((group) => ({
+                      value: group.id,
+                      label: `${group.nameRu} · ${group.nameEn}`,
+                    })),
+                  ]}
+                  onChange={(groupId) => patchDraft({ groupId })}
+                />
               )}
             </Field>
           ) : null}

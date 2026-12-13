@@ -12,6 +12,7 @@ import { HomeTilePreview } from '@/components/admin/home-tile-preview';
 import { ImageUploader } from '@/components/admin/image-uploader';
 import { Button } from '@/components/ui/button';
 import { FIELD_CLASS, Field, LEGEND_CLASS } from '@/components/ui/form-field';
+import { Select } from '@/components/ui/select';
 import { useRouter } from '@/i18n/navigation';
 import { createAdminHomeTile, updateAdminHomeTile } from '@/lib/admin-api';
 import {
@@ -136,21 +137,22 @@ export function HomeTileForm({ tile }: HomeTileFormProps) {
           <div className="grid grid-cols-2 gap-4">
             <Field name="width" label={t('width')} error={undefined}>
               {(props) => (
-                <select
+                <Select
                   {...props}
                   disabled={pending}
                   value={draft.width}
-                  onChange={(event) =>
-                    patch({ width: event.target.value as HomeTileDraft['width'] })
-                  }
-                  className={FIELD_CLASS}
-                >
-                  {HOME_TILE_WIDTHS.map((value) => (
-                    <option key={value} value={value}>
-                      {t(value === 'FULL' ? 'widthFull' : 'widthHalf')}
-                    </option>
-                  ))}
-                </select>
+                  options={HOME_TILE_WIDTHS.map((value) => ({
+                    value,
+                    label: t(value === 'FULL' ? 'widthFull' : 'widthHalf'),
+                  }))}
+                  onChange={(value) => {
+                    const width = HOME_TILE_WIDTHS.find((option) => option === value);
+
+                    if (width) {
+                      patch({ width });
+                    }
+                  }}
+                />
               )}
             </Field>
           </div>
@@ -211,21 +213,22 @@ export function HomeTileForm({ tile }: HomeTileFormProps) {
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <Field name="surface" label={t('surface')} hint={t('surfaceHint')} error={undefined}>
             {(props) => (
-              <select
+              <Select
                 {...props}
                 disabled={pending}
                 value={draft.surface}
-                onChange={(event) =>
-                  patch({ surface: event.target.value as HomeTileDraft['surface'] })
-                }
-                className={FIELD_CLASS}
-              >
-                {HOME_TILE_SURFACES.map((value) => (
-                  <option key={value} value={value}>
-                    {t(SURFACE_LABELS[value])}
-                  </option>
-                ))}
-              </select>
+                options={HOME_TILE_SURFACES.map((value) => ({
+                  value,
+                  label: t(SURFACE_LABELS[value]),
+                }))}
+                onChange={(value) => {
+                  const surface = HOME_TILE_SURFACES.find((option) => option === value);
+
+                  if (surface) {
+                    patch({ surface });
+                  }
+                }}
+              />
             )}
           </Field>
 
