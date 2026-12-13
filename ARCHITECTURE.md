@@ -427,13 +427,15 @@ app/
   prefixed (`/en/iphone`). `src/messages/{ru,en}.json` hold the UI copy;
   `src/global.d.ts` types `t()` against the Russian catalogue, so a key added to
   one file and forgotten in the other fails to compile.
-- **Currency** lives in a cookie (`imix-currency`), because a Server Component
-  has to know which price to print before any JavaScript runs. `getRequestContext()`
-  reads the pair on the server; `CurrencyProvider` carries it into client islands
-  so a price rendered on either side cannot disagree.
-- Reading that cookie makes every page dynamic. That is the deliberate trade —
-  a price should not come from a cache that does not know the currency. Phase 4
-  can win the static shell back with PPR.
+- **Currency follows the language**: Russian pages are priced in roubles,
+  English pages in dollars (`currencyForLocale` in `src/lib/currency.ts`). The
+  header offers one switch, "RU · ₽ / EN · $", rather than a language switch and
+  a currency switch side by side. Both prices are still stored per product —
+  this only picks which one a page prints. Because the URL already carries the
+  locale, the price is part of the URL too, and a cached page can never show the
+  wrong currency. `getRequestContext()` derives the pair on the server;
+  `CurrencyProvider` carries it into client islands so a price rendered on
+  either side cannot disagree.
 - Product text is *not* in the message catalogues: names, descriptions and
   variant labels come from the database in both languages and are resolved by
   the API (§3).

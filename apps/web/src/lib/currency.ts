@@ -1,24 +1,18 @@
-import { CURRENCIES, DEFAULT_CURRENCY, type Currency } from '@imix/types';
+import type { Currency, Locale } from '@imix/types';
 
 /**
- * Where the shopper's currency choice lives.
+ * The currency each language is priced in.
  *
- * A cookie rather than component state, because the catalogue is rendered on
- * the server: the price a Server Component prints has to be decided before any
- * JavaScript runs. It is deliberately not `httpOnly` — the switcher writes it
- * from the browser.
+ * One choice, not two: a Russian shopper pays in roubles and an English-reading
+ * one sees dollars, so the header offers a single switch and the currency
+ * follows the language. Both prices are still stored per product — this only
+ * decides which of the two a page prints.
  */
-export const CURRENCY_COOKIE = 'imix-currency';
+const CURRENCY_BY_LOCALE: Record<Locale, Currency> = {
+  ru: 'RUB',
+  en: 'USD',
+};
 
-/** A year: a currency preference is not something to re-ask on every visit. */
-export const CURRENCY_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
-
-/** Narrows an untrusted cookie value; anything unrecognised falls back. */
-export function parseCurrency(value: string | undefined): Currency {
-  return CURRENCIES.find((currency) => currency === value) ?? DEFAULT_CURRENCY;
-}
-
-/** The `Set-Cookie`-style attributes the client switcher writes. */
-export function currencyCookieValue(currency: Currency): string {
-  return `${CURRENCY_COOKIE}=${currency}; path=/; max-age=${CURRENCY_COOKIE_MAX_AGE_SECONDS}; samesite=lax`;
+export function currencyForLocale(locale: Locale): Currency {
+  return CURRENCY_BY_LOCALE[locale];
 }

@@ -2,7 +2,6 @@ import { getTranslations } from 'next-intl/server';
 import { AccountLink } from '@/components/account-link';
 import { CartLink } from '@/components/cart-link';
 import { CategoryNav } from '@/components/category-nav';
-import { CurrencySwitcher } from '@/components/currency-switcher';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Logo } from '@/components/ui/logo';
 import { Link } from '@/i18n/navigation';
@@ -19,7 +18,7 @@ import { getRequestContext } from '@/lib/request-context';
  * below the toggle button.
  */
 export async function SiteHeader() {
-  const [{ locale, currency }, t] = await Promise.all([
+  const [{ locale }, t] = await Promise.all([
     getRequestContext(),
     getTranslations('nav'),
   ]);
@@ -38,8 +37,7 @@ export async function SiteHeader() {
         <CategoryNav categories={categories} />
 
         <div className="flex items-center gap-3 sm:gap-4">
-          <CurrencySwitcher current={currency} />
-          <LanguageSwitcher current={locale} currency={currency} />
+          <LanguageSwitcher current={locale} />
           <AccountLink />
           <CartLink />
         </div>
