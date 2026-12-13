@@ -26,11 +26,14 @@ import {
   emptyColorDraft,
   emptyProductDraft,
   emptyVariantDraft,
+  needsColorSave,
   productDraftFrom,
+  restateSavedVariant,
   toCreateProductRequest,
   toProductRequest,
   toVariantRequest,
   variantDraftFrom,
+  withSavedColorState,
   type ColorDraft,
   type DraftProblem,
   type ProductDraft,
@@ -91,6 +94,18 @@ export function ProductForm({ categories, product }: ProductFormProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  // Photos still on their way up, across every uploader on the page. Saving
+  // while one is would store the list without it.
+  const [uploads, setUploads] = useState(0);
+  const trackUpload = (busy: boolean) =>
+    setUploads((count) => Math.max(0, count + (busy ? 1 : -1)));
+  const saveBlocked = pending || uploads > 0;
+
+  // The colour slugs the API stores for this product — what a variant may
+  // already point at without the colours being saved first.
+  const [savedColorSlugs, setSavedColorSlugs] = useState<string[]>(() =>
+    (product?.colors ?? []).map((color) => color.slug),
+  );
 
   const isEditing = product !== undefined;
 
@@ -99,12 +114,25 @@ export function ProductForm({ categories, product }: ProductFormProps) {
     setNotice(null);
   };
 
-  const patchColor = (index: number, patch: Partial<ColorDraft>) => {
-    patchDraft({
-      colors: draft.colors.map((color, at) =>
-        at === index ? { ...color, ...patch } : color,
+  // Built from the latest state, not from `draft` as this render saw it: an
+  // upload answers seconds later, and by then another colour may have changed —
+  // mapping over the old list would quietly put that colour back as it was.
+  const patchColor = (key: string, patch: Partial<ColorDraft>) => {
+    setDraft((current) => ({
+      ...current,
+      colors: current.colors.map((color) =>
+        color.key === key ? { ...color, ...patch } : color,
       ),
-    });
+    }));
+    setNotice(null);
+  };
+
+  const removeColor = (key: string) => {
+    setDraft((current) => ({
+      ...current,
+      colors: current.colors.filter((color) => color.key !== key),
+    }));
+    setNotice(null);
   };
 
   const patchVariant = (index: number, patch: Partial<VariantDraft>) => {
@@ -114,10 +142,34 @@ export function ProductForm({ categories, product }: ProductFormProps) {
     setNotice(null);
   };
 
-  /** Restates the whole form from an answer, so derived prices are never stale. */
-  const adopt = (updated: AdminProductDto, message: string) => {
-    setDraft(productDraftFrom(updated));
-    setVariants(updated.variants.map((variant) => variantDraftFrom(variant, updated.colors)));
+  /**
+   * Takes in an answer without losing what the admin has typed elsewhere.
+   *
+   * Every write answers with the whole product, but each one only changes what
+   * it wrote. Restating the rest from the answer would throw away unsaved edits
+   * — a colour just picked on another variant, a name half retyped above — so
+   * each caller says which part of the form the answer replaces, and everything
+   * else stays as typed. The colours always learn their ids and `inUse` from the
+   * answer, since only the server knows those.
+   */
+  const adopt = (
+    updated: AdminProductDto,
+    message: string,
+    restate:
+      | { product: true }
+      | { variants: (current: VariantDraft[]) => VariantDraft[] },
+  ) => {
+    if ('product' in restate) {
+      setDraft(productDraftFrom(updated));
+    } else {
+      setDraft((current) => ({
+        ...current,
+        colors: withSavedColorState(current.colors, updated),
+      }));
+      setVariants(restate.variants);
+    }
+
+    setSavedColorSlugs(updated.colors.map((color) => color.slug));
     setProductErrors({});
     setVariantErrors({});
     setColorErrors({});
@@ -138,32 +190,53 @@ export function ProductForm({ categories, product }: ProductFormProps) {
     }
   };
 
+  /**
+   * Checks the colours and the product fields, pointing at whatever is wrong.
+   *
+   * Colours go first because a colour is what a variant points at: submitting a
+   * half-typed swatch would either fail at the API or, worse, save a finish
+   * nobody can name.
+   */
+  const colorsAreValid = (): boolean => {
+    const badColors = colorProblems(draft.colors);
+
+    setColorErrors(Object.fromEntries(badColors));
+
+    return badColors.size === 0;
+  };
+
+  /** Saves the product fields and colours of a product being edited. */
+  const saveProductFields = async (
+    id: string,
+  ): Promise<AdminProductDto | undefined> => {
+    if (!colorsAreValid()) {
+      return undefined;
+    }
+
+    const parsed = toProductRequest(draft);
+
+    if (!parsed.ok) {
+      setProductErrors(parsed.fields);
+
+      return undefined;
+    }
+
+    return updateAdminProduct(id, parsed.value);
+  };
+
   const submit = () =>
     run(async () => {
-      // Checked before the product itself, because a colour is what a variant
-      // points at: submitting a half-typed swatch would either fail at the API
-      // or, worse, save a finish nobody can name.
-      const badColors = colorProblems(draft.colors);
+      if (isEditing) {
+        const updated = await saveProductFields(product.id);
 
-      if (badColors.size > 0) {
-        setColorErrors(Object.fromEntries(badColors));
+        if (updated) {
+          adopt(updated, t('savedProduct'), { product: true });
+        }
 
         return;
       }
 
-      setColorErrors({});
-
-      if (isEditing) {
-        const parsed = toProductRequest(draft);
-
-        if (!parsed.ok) {
-          setProductErrors(parsed.fields);
-
-          return;
-        }
-
-        adopt(await updateAdminProduct(product.id, parsed.value), t('savedProduct'));
-
+      if (!colorsAreValid()) {
         return;
       }
 
@@ -201,11 +274,29 @@ export function ProductForm({ categories, product }: ProductFormProps) {
         return;
       }
 
+      const productId = product?.id ?? '';
+
+      // A colour added above and picked here at once is not in the database
+      // yet, and the API would refuse the variant as naming an unknown finish.
+      // Saving the product first makes the one button do what the admin meant.
+      if (needsColorSave(target, savedColorSlugs)) {
+        const saved = await saveProductFields(productId);
+
+        if (!saved) {
+          return;
+        }
+
+        setSavedColorSlugs(saved.colors.map((color) => color.slug));
+      }
+
       const updated = target.id
         ? await updateAdminVariant(target.id, parsed.value)
-        : await addAdminVariant(product?.id ?? '', parsed.value);
+        : await addAdminVariant(productId, parsed.value);
 
-      adopt(updated, t('savedVariant'));
+      adopt(updated, t('savedVariant'), {
+        variants: (current) =>
+          restateSavedVariant(current, index, parsed.value.sku, updated),
+      });
       router.refresh();
     });
 
@@ -224,7 +315,9 @@ export function ProductForm({ categories, product }: ProductFormProps) {
         return;
       }
 
-      adopt(await deleteAdminVariant(target.id), t('deletedVariant'));
+      adopt(await deleteAdminVariant(target.id), t('deletedVariant'), {
+        variants: (current) => current.filter((_variant, at) => at !== index),
+      });
       router.refresh();
     });
 
@@ -371,6 +464,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
           images={draft.images}
           disabled={pending}
           onChange={(images) => patchDraft({ images })}
+          onBusyChange={trackUpload}
         />
         <div className="mt-4 grid max-w-3xl gap-4 sm:grid-cols-2">
           {textField('navImageUrl', t('navImageUrl'), t('navImageHint'))}
@@ -385,18 +479,15 @@ export function ProductForm({ categories, product }: ProductFormProps) {
         {draft.colors.length > 0 ? (
           <ul className="space-y-4">
             {draft.colors.map((color, index) => (
-              <li key={color.id ?? `new-${index}`}>
+              <li key={color.key}>
                 <ColorFields
                   draft={color}
                   errors={colorErrors[index] ?? {}}
                   disabled={pending}
                   idPrefix={`color-${index}`}
-                  onChange={(patch) => patchColor(index, patch)}
-                  onRemove={() =>
-                    patchDraft({
-                      colors: draft.colors.filter((_, at) => at !== index),
-                    })
-                  }
+                  onChange={(patch) => patchColor(color.key, patch)}
+                  onRemove={() => removeColor(color.key)}
+                  onUploadingChange={trackUpload}
                 />
               </li>
             ))}
@@ -410,7 +501,12 @@ export function ProductForm({ categories, product }: ProductFormProps) {
             type="button"
             variant="ghost"
             disabled={pending}
-            onClick={() => patchDraft({ colors: [...draft.colors, emptyColorDraft()] })}
+            onClick={() =>
+              setDraft((current) => ({
+                ...current,
+                colors: [...current.colors, emptyColorDraft()],
+              }))
+            }
           >
             {t('addColor')}
           </Button>
@@ -441,7 +537,7 @@ export function ProductForm({ categories, product }: ProductFormProps) {
                   <Button
                     type="button"
                     variant="ghost"
-                    disabled={pending}
+                    disabled={saveBlocked}
                     onClick={() => void saveVariant(index)}
                   >
                     {variant.id ? t('saveVariant') : t('addVariantSave')}
@@ -489,8 +585,14 @@ export function ProductForm({ categories, product }: ProductFormProps) {
       ) : null}
 
       <div className="border-line flex flex-wrap items-center gap-4 border-t pt-6">
-        <Button type="button" disabled={pending} onClick={() => void submit()}>
-          {pending ? t('saving') : isEditing ? t('saveProduct') : t('createProduct')}
+        <Button type="button" disabled={saveBlocked} onClick={() => void submit()}>
+          {pending
+            ? t('saving')
+            : uploads > 0
+              ? t('uploading')
+              : isEditing
+                ? t('saveProduct')
+                : t('createProduct')}
         </Button>
 
         {isEditing ? (

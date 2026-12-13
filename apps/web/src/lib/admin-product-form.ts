@@ -46,6 +46,12 @@ export type VariantDraft = {
  * locks it once `inUse` is set.
  */
 export type ColorDraft = {
+  /**
+   * The row's identity inside the form, stable from the moment it is added. Not
+   * the index, which shifts when a colour above is removed and would send a
+   * photo still uploading to its neighbour; not the slug, which is typed into.
+   */
+  key: string;
   /** Absent until the colour exists in the database. */
   id?: string;
   slug: string;
@@ -78,7 +84,7 @@ export type ProductDraft = {
   colors: ColorDraft[];
 };
 
-export type ColorField = keyof Omit<ColorDraft, 'id' | 'images' | 'inUse'>;
+export type ColorField = keyof Omit<ColorDraft, 'key' | 'id' | 'images' | 'inUse'>;
 
 export type VariantField = keyof Omit<VariantDraft, 'id' | 'sold'>;
 export type ProductField = keyof Omit<ProductDraft, 'images' | 'featured' | 'colors'>;
@@ -173,12 +179,18 @@ export function productDraftFrom(product: AdminProductDto): ProductDraft {
   };
 }
 
+/** Counts the colours added in this tab — unique, which is all a key needs. */
+let newColorCount = 0;
+
 export function emptyColorDraft(): ColorDraft {
-  return { slug: '', nameRu: '', nameEn: '', hex: '#000000', images: [] };
+  newColorCount += 1;
+
+  return { key: `new-${newColorCount}`, slug: '', nameRu: '', nameEn: '', hex: '#000000', images: [] };
 }
 
 export function colorDraftFrom(color: AdminColorDto): ColorDraft {
   return {
+    key: color.id,
     id: color.id,
     slug: color.slug,
     nameRu: color.nameRu,
@@ -388,4 +400,65 @@ function blankToNull(value: string): string | null {
 
 function hasAny(fields: Record<string, unknown>): boolean {
   return Object.keys(fields).length > 0;
+}
+
+/**
+ * Whether saving this variant has to save the product's colours first.
+ *
+ * Colours are written with the product, variants on their own, and the API
+ * resolves a variant's `colorSlug` against the colours it already stores. A
+ * finish added in the form and picked straight away would therefore be refused
+ * as unknown, so the form saves the colours before the variant whenever the
+ * variant names one the API has not seen yet.
+ */
+export function needsColorSave(
+  variant: Pick<VariantDraft, 'colorSlug'>,
+  savedColorSlugs: readonly string[],
+): boolean {
+  const slug = variant.colorSlug.trim().toLowerCase();
+
+  return slug.length > 0 && !savedColorSlugs.includes(slug);
+}
+
+/**
+ * The variant rows after one of them was saved.
+ *
+ * The answer to a variant write carries every variant, but only the saved row
+ * is news: the others may hold edits the admin has not saved yet, and restating
+ * them from the answer would silently throw those edits away. A row that did
+ * not exist before is found by its SKU, which the API keeps unique.
+ */
+export function restateSavedVariant(
+  drafts: readonly VariantDraft[],
+  index: number,
+  sku: string,
+  product: Pick<AdminProductDto, 'variants' | 'colors'>,
+): VariantDraft[] {
+  const target = drafts[index];
+  const saved = product.variants.find((variant) =>
+    target?.id ? variant.id === target.id : variant.sku === sku,
+  );
+
+  if (!saved) {
+    return [...drafts];
+  }
+
+  return drafts.map((draft, at) =>
+    at === index ? variantDraftFrom(saved, product.colors) : draft,
+  );
+}
+
+/**
+ * The colour drafts with what only the server knows brought up to date — which
+ * finishes exist and which a variant now points at — and everything typed kept.
+ */
+export function withSavedColorState(
+  drafts: readonly ColorDraft[],
+  product: Pick<AdminProductDto, 'colors'>,
+): ColorDraft[] {
+  return drafts.map((draft) => {
+    const saved = product.colors.find((color) => color.slug === draft.slug.trim().toLowerCase());
+
+    return saved ? { ...draft, id: saved.id, inUse: saved.inUse } : draft;
+  });
 }

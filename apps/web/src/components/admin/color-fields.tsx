@@ -15,6 +15,7 @@ type ColorFieldsProps = {
   idPrefix: string;
   onChange: (patch: Partial<ColorDraft>) => void;
   onRemove: () => void;
+  onUploadingChange: (uploading: boolean) => void;
 };
 
 /**
@@ -32,6 +33,7 @@ export function ColorFields({
   idPrefix,
   onChange,
   onRemove,
+  onUploadingChange,
 }: ColorFieldsProps) {
   const t = useTranslations('admin');
   const tValidation = useTranslations('validation');
@@ -112,6 +114,7 @@ export function ColorFields({
           images={draft.images}
           onChange={(images) => onChange({ images })}
           disabled={disabled}
+          onBusyChange={onUploadingChange}
         />
       </div>
 

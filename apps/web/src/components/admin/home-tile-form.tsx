@@ -64,6 +64,8 @@ export function HomeTileForm({ tile }: HomeTileFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // Saving while the photo is still uploading would store the tile without it.
+  const [uploading, setUploading] = useState(false);
 
   const patch = (change: Partial<HomeTileDraft>) => {
     setDraft((current) => ({ ...current, ...change }));
@@ -179,6 +181,7 @@ export function HomeTileForm({ tile }: HomeTileFormProps) {
           max={1}
           disabled={pending}
           onChange={(images) => patch({ imageUrl: images[0] ?? '' })}
+          onBusyChange={setUploading}
         />
         {message('imageUrl') ? (
           <p className="text-danger mt-2 text-xs">{message('imageUrl')}</p>
@@ -255,9 +258,15 @@ export function HomeTileForm({ tile }: HomeTileFormProps) {
         </p>
       ) : null}
 
-      <div className="border-line border-t pt-6">
-        <Button type="button" disabled={pending} onClick={() => void submit()}>
-          {pending ? t('saving') : tile ? t('saveTile') : t('createTile')}
+      <div className="border-line flex flex-wrap items-center gap-4 border-t pt-6">
+        <Button type="button" disabled={pending || uploading} onClick={() => void submit()}>
+          {pending
+            ? t('saving')
+            : uploading
+              ? t('uploading')
+              : tile
+                ? t('saveTile')
+                : t('createTile')}
         </Button>
       </div>
     </div>
