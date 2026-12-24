@@ -407,7 +407,8 @@ app/
 │   │   ├── cart/page.tsx
 │   │   ├── checkout/page.tsx       # shipping form → Stripe Elements
 │   │   ├── order/[id]/page.tsx     # confirmation; RSC + client island for status
-│   │   └── account/page.tsx        # own details + order history; session required
+│   │   ├── account/page.tsx        # own details + order history; session required
+│   │   └── contacts/page.tsx       # address, phone, Yandex map; facts in lib/store-contacts.ts
 │   ├── (admin)/
 │   │   └── admin/                  # own chrome; dashboard now, CRUD in 3.3
 │   ├── layout.tsx                  # <html lang>, intl + currency providers

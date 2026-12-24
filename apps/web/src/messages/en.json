@@ -23,7 +23,27 @@
     "shopAll": "All of {category}"
   },
   "footer": {
-    "note": "iMIX — an independent Apple hardware retailer. Not affiliated with Apple Inc."
+    "note": "iMIX — an independent Apple hardware retailer. Not affiliated with Apple Inc.",
+    "contactsHeading": "Contact",
+    "howToGetThere": "Getting here"
+  },
+  "contacts": {
+    "title": "Contact",
+    "metaDescription": "iMIX in Grozny: 5A Khamzat U. Orzamiev St. Phone +7 928 000-53-83.",
+    "lead": "Our shop is in Grozny. Call to check what is in stock, or come over — the route opens in Yandex Maps.",
+    "addressLabel": "Address",
+    "phoneLabel": "Phone",
+    "hoursLabel": "Opening hours",
+    "hours": "{opens}–{closes}",
+    "emailLabel": "Email",
+    "street": "5A Khamzat U. Orzamiev St",
+    "city": "Grozny",
+    "region": "Chechen Republic",
+    "route": "Get directions",
+    "call": "Call us",
+    "openMap": "Open in Yandex Maps",
+    "mapTitle": "iMIX on the map of Grozny",
+    "newTab": "(opens in a new tab)"
   },
   "catalogue": {
     "allModels": "All models.",
