@@ -123,6 +123,23 @@ describe('auth endpoints', () => {
         .expect(409);
     });
 
+    it('records when consent was given, and nothing when it was not asked for', async () => {
+      const agreed = await register(email('consent'), { consent: true });
+      const unasked = await register(email('no-consent'));
+      const consentOf = async (id: string) =>
+        (await prisma.user.findUniqueOrThrow({ where: { id } })).consentAt;
+
+      expect(await consentOf(agreed.user.id)).toBeInstanceOf(Date);
+      expect(await consentOf(unasked.user.id)).toBeNull();
+    });
+
+    it('refuses to register somebody who declined', async () => {
+      await request(app.getHttpServer())
+        .post('/auth/register')
+        .send({ email: email('declined'), password: PASSWORD, consent: false })
+        .expect(400);
+    });
+
     it('refuses a password shorter than the minimum with 400', async () => {
       await request(app.getHttpServer())
         .post('/auth/register')

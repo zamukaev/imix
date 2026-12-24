@@ -19,7 +19,11 @@ export type AuthValidationMessages = {
   passwordTooShort: string;
   passwordTooLong: string;
   nameTooLong: string;
+  consent: string;
 };
+
+/** What a ticked checkbox submits; an unticked one submits nothing. */
+export const CONSENT_GIVEN = 'on';
 
 /**
  * Built per call rather than once at module scope: the messages are translated,
@@ -34,7 +38,10 @@ export function createLoginFormSchema(messages: AuthValidationMessages) {
   });
 }
 
-export function createRegisterFormSchema(messages: AuthValidationMessages) {
+export function createRegisterFormSchema(
+  messages: AuthValidationMessages,
+  consentRequired: boolean,
+) {
   return z.object({
     email: z.email(messages.email).max(MAX_EMAIL_LENGTH, messages.email),
     password: z
@@ -43,6 +50,9 @@ export function createRegisterFormSchema(messages: AuthValidationMessages) {
       .max(MAX_PASSWORD_LENGTH, messages.passwordTooLong),
     // Optional: a shop needs an address to ship to, not a name to sign up.
     name: z.string().trim().max(MAX_NAME_LENGTH, messages.nameTooLong),
+    consent: z
+      .string()
+      .refine((value) => !consentRequired || value === CONSENT_GIVEN, messages.consent),
   });
 }
 
@@ -54,17 +64,28 @@ export type AuthFormRaw = {
   email: string;
   password: string;
   name: string;
+  consent: string;
 };
 
 export type AuthFieldErrors = Partial<Record<keyof AuthFormRaw, string>>;
 
-export const EMPTY_AUTH_FORM: AuthFormRaw = { email: '', password: '', name: '' };
+export const EMPTY_AUTH_FORM: AuthFormRaw = {
+  email: '',
+  password: '',
+  name: '',
+  consent: '',
+};
 
 export type AuthFormResult =
   | { ok: true; values: AuthFormRaw }
   | { ok: false; fieldErrors: AuthFieldErrors };
 
-const FORM_FIELDS = ['email', 'password', 'name'] as const satisfies readonly (keyof AuthFormRaw)[];
+const FORM_FIELDS = [
+  'email',
+  'password',
+  'name',
+  'consent',
+] as const satisfies readonly (keyof AuthFormRaw)[];
 
 function isFormField(key: PropertyKey): key is keyof AuthFormRaw {
   return FORM_FIELDS.some((field) => field === key);
@@ -82,6 +103,7 @@ export function readAuthForm(formData: FormData): AuthFormRaw {
     email: readField(formData, 'email'),
     password: readField(formData, 'password'),
     name: readField(formData, 'name'),
+    consent: readField(formData, 'consent'),
   };
 }
 
@@ -97,11 +119,12 @@ export function parseAuthForm(
   raw: AuthFormRaw,
   mode: 'login' | 'register',
   messages: AuthValidationMessages,
+  consentRequired = false,
 ): AuthFormResult {
   const schema =
     mode === 'login'
       ? createLoginFormSchema(messages)
-      : createRegisterFormSchema(messages);
+      : createRegisterFormSchema(messages, consentRequired);
 
   // Normalised *before* validating, in that order, because the API does the
   // same: its DTOs run `@Transform` and then the validators. Checking the raw
@@ -110,6 +133,7 @@ export function parseAuthForm(
     email: raw.email.trim().toLowerCase(),
     password: raw.password,
     name: raw.name.trim(),
+    consent: raw.consent,
   };
   const result = schema.safeParse(values);
 

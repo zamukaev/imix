@@ -72,6 +72,8 @@ export class AuthService {
         email: dto.email,
         passwordHash: await hash(dto.password),
         name: dto.name ?? null,
+        // The server's clock, not the browser's: this is the record of consent.
+        consentAt: dto.consent ? new Date() : null,
       },
       select: userSelect,
     });

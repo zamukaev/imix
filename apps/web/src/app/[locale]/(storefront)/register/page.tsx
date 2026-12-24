@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@imix/types';
 import { AuthForm } from '@/components/auth-form';
+import { legalDetailsVisible } from '@/lib/legal-entity';
 import { MAIN_CONTENT_ID } from '@/lib/main-content';
 
 type RegisterPageProps = {
@@ -30,7 +31,7 @@ export default async function RegisterPage() {
       </h1>
       <p className="text-ink-muted mt-3 mb-10 text-sm">{t('signUpLead')}</p>
 
-      <AuthForm mode="register" />
+      <AuthForm mode="register" consentRequired={legalDetailsVisible} />
     </main>
   );
 }

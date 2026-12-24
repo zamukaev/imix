@@ -9,6 +9,7 @@ import {
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { getCategories, getProducts } from '@/lib/api';
+import { legalDetailsVisible } from '@/lib/legal-entity';
 import { siteUrl } from '@/lib/seo';
 
 /**
@@ -112,6 +113,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     entry('/', 1),
     entry('/contacts', 0.5),
+    ...(legalDetailsVisible ? [entry('/privacy', 0.2)] : []),
     ...categories.map((category) => entry(`/${category.slug}` as Route, 0.8)),
     ...products.map((product) => entry(`/product/${product.slug}` as Route, 0.6)),
   ];

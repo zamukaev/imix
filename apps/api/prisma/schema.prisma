@@ -58,6 +58,10 @@ model User {
   passwordHash String
   name         String?
   role         Role     @default(USER)
+  /// When this person agreed to the processing of their personal data. Null for
+  /// an account that was never asked: the seeded admin, or one opened before the
+  /// sign-up form had the checkbox.
+  consentAt    DateTime?
   orders       Order[]
   createdAt    DateTime @default(now())
 }

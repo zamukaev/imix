@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { MIN_PASSWORD_LENGTH } from '@imix/types';
@@ -9,6 +9,7 @@ import { FIELD_CLASS, Field } from '@/components/ui/form-field';
 import { Link, useRouter } from '@/i18n/navigation';
 import { RETURN_TO_PARAM, safeReturnTo } from '@/lib/session-routes';
 import {
+  CONSENT_GIVEN,
   EMPTY_AUTH_FORM,
   parseAuthForm,
   readAuthForm,
@@ -39,7 +40,17 @@ const INITIAL_STATE: AuthFormState = {
  * account back rather than a token: the tokens stop at that route handler and
  * become httpOnly cookies. Nothing here ever holds one.
  */
-export function AuthForm({ mode }: { mode: AuthMode }) {
+export function AuthForm({
+  mode,
+  consentRequired = false,
+}: {
+  mode: AuthMode;
+  /**
+   * Decided by the page, on the server: importing `legal-entity` here would put
+   * the seller's details in the browser bundle before they are published.
+   */
+  consentRequired?: boolean;
+}) {
   const t = useTranslations('auth');
   const tValidation = useTranslations('validation');
   const tErrors = useTranslations('errors');
@@ -51,7 +62,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [state, submit, isPending] = useActionState<AuthFormState, FormData>(
     async (_previous, formData) => {
       const values = readAuthForm(formData);
-      const parsed = parseAuthForm(values, mode, toValidationMessages(tValidation));
+      const parsed = parseAuthForm(
+        values,
+        mode,
+        toValidationMessages(tValidation),
+        consentRequired,
+      );
 
       if (!parsed.ok) {
         return { values, fieldErrors: parsed.fieldErrors, formError: null };
@@ -66,6 +82,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                 email: parsed.values.email,
                 password: parsed.values.password,
                 name: parsed.values.name,
+                consent: parsed.values.consent === CONSENT_GIVEN,
               }
             : { email: parsed.values.email, password: parsed.values.password },
         ),
@@ -159,6 +176,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             )}
           </Field>
         ) : null}
+
+        {isRegister && consentRequired ? (
+          <ConsentField
+            error={state.fieldErrors.consent}
+            defaultChecked={state.values.consent === CONSENT_GIVEN}
+          />
+        ) : null}
       </fieldset>
 
       {state.formError ? (
@@ -187,6 +211,54 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 }
 
 /**
+ * Never ticked in advance: consent somebody did not actively give is not
+ * consent. The documents open in a new tab so a half-filled form survives.
+ */
+function ConsentField({
+  error,
+  defaultChecked,
+}: {
+  error: string | undefined;
+  defaultChecked: boolean;
+}) {
+  const t = useTranslations('auth');
+  const link = (href: '/consent' | '/privacy') =>
+    function ConsentLink(chunks: ReactNode) {
+      return (
+        <Link href={href} target="_blank" className="text-brand underline underline-offset-4">
+          {chunks}
+        </Link>
+      );
+    };
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-start gap-3">
+        <input
+          id="consent"
+          name="consent"
+          type="checkbox"
+          value={CONSENT_GIVEN}
+          defaultChecked={defaultChecked}
+          aria-invalid={error !== undefined}
+          aria-describedby={error ? 'consent-error' : undefined}
+          className="accent-brand mt-0.5 size-4 shrink-0"
+        />
+        <label htmlFor="consent" className="text-sm">
+          {t.rich('consent', { consent: link('/consent'), privacy: link('/privacy') })}
+        </label>
+      </div>
+
+      {error ? (
+        <p id="consent-error" className="text-danger text-xs">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * Lifts the `validation` namespace into the plain object the schemas take, so
  * `auth-form.ts` stays free of React and of next-intl.
  */
@@ -199,5 +271,6 @@ function toValidationMessages(
     passwordTooShort: t('passwordTooShort', { count: MIN_PASSWORD_LENGTH }),
     passwordTooLong: t('passwordTooLong'),
     nameTooLong: t('nameTooLong'),
+    consent: t('consent'),
   };
 }
