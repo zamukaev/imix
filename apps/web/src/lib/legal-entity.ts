@@ -17,7 +17,10 @@ export type LegalEntity = {
   readonly address: Readonly<Record<Locale, string>> | null;
   /** Where requests about personal data go. Published, so not a private one. */
   readonly privacyEmail: string | null;
-  /** The day the policy took effect, `YYYY-MM-DD`. */
+  /**
+   * The day the policy was published, `YYYY-MM-DD`. It goes live when the last
+   * field here is filled in, so set this to that day in the same change.
+   */
   readonly policyDate: string | null;
 };
 
@@ -30,7 +33,7 @@ export const LEGAL_ENTITY: LegalEntity = {
     en: '5A Khamzat U. Orzamiev St, Grozny, Chechen Republic, Russia',
   },
   privacyEmail: 'game_store_95@mail.ru',
-  policyDate: null,
+  policyDate: '2026-12-24',
 };
 
 export function isLegalEntityComplete(entity: LegalEntity): boolean {
