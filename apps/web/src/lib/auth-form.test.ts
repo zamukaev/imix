@@ -19,6 +19,7 @@ const MESSAGES: AuthValidationMessages = {
   passwordTooShort: 'password-too-short',
   passwordTooLong: 'password-too-long',
   nameTooLong: 'name-too-long',
+  consent: 'missing-consent',
 };
 
 function makeRaw(overrides: Partial<AuthFormRaw> = {}): AuthFormRaw {
@@ -26,6 +27,7 @@ function makeRaw(overrides: Partial<AuthFormRaw> = {}): AuthFormRaw {
     email: 'mila@example.com',
     password: 'correct-horse-battery',
     name: 'Мила',
+    consent: 'on',
     ...overrides,
   };
 }
@@ -34,11 +36,12 @@ const login = (raw: AuthFormRaw) => parseAuthForm(raw, 'login', MESSAGES);
 const register = (raw: AuthFormRaw) => parseAuthForm(raw, 'register', MESSAGES);
 
 describe('readAuthForm', () => {
-  it('reads the three fields as strings', () => {
+  it('reads the fields as strings', () => {
     const formData = new FormData();
     formData.set('email', 'mila@example.com');
     formData.set('password', 'correct-horse-battery');
     formData.set('name', 'Мила');
+    formData.set('consent', 'on');
 
     expect(readAuthForm(formData)).toEqual(makeRaw());
   });
@@ -118,6 +121,15 @@ describe('parseAuthForm', () => {
     const result = login(makeRaw({ password: '' }));
 
     expect(!result.ok && result.fieldErrors.password).toBe('missing-password');
+  });
+
+  it('requires consent on sign-up only when the form asked for it', () => {
+    const unticked = makeRaw({ consent: '' });
+    const asked = parseAuthForm(unticked, 'register', MESSAGES, true);
+
+    expect(!asked.ok && asked.fieldErrors).toEqual({ consent: 'missing-consent' });
+    expect(parseAuthForm(makeRaw(), 'register', MESSAGES, true).ok).toBe(true);
+    expect(register(unticked).ok).toBe(true);
   });
 
   it('keeps one message per field', () => {

@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsEmail, IsOptional, IsString, Length } from 'class-validator';
+import { Equals, IsEmail, IsOptional, IsString, Length } from 'class-validator';
 import {
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
@@ -33,4 +33,8 @@ export class RegisterDto implements RegisterRequest {
   @IsString()
   @Length(1, MAX_NAME_LENGTH)
   name?: string;
+
+  @IsOptional()
+  @Equals(true)
+  consent?: true;
 }

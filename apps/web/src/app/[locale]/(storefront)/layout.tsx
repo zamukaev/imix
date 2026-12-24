@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { CartHydrator } from '@/components/cart-hydrator';
 import { SiteHeader } from '@/components/site-header';
 import { Logo } from '@/components/ui/logo';
 import { Link } from '@/i18n/navigation';
+import { LEGAL_ENTITY, legalDetailsVisible } from '@/lib/legal-entity';
 import { MAIN_CONTENT_ID } from '@/lib/main-content';
 import { STORE_CONTACTS, mailtoHref, telHref } from '@/lib/store-contacts';
 
@@ -11,10 +12,12 @@ const FOOTER_LINK_CLASS =
   'self-start rounded-sm underline-offset-4 outline-none hover:text-ink hover:underline focus-visible:ring-2 focus-visible:ring-(--surface-ink)/20';
 
 export default async function StorefrontLayout({ children }: { children: ReactNode }) {
-  const [t, tNav, tContacts] = await Promise.all([
+  const [locale, t, tNav, tContacts, tLegal] = await Promise.all([
+    getLocale(),
     getTranslations('footer'),
     getTranslations('nav'),
     getTranslations('contacts'),
+    getTranslations('legal'),
   ]);
   const { phone, email, hours } = STORE_CONTACTS;
 
@@ -46,6 +49,22 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
             */}
             <Logo variant="lockup" className="h-12 w-auto self-start" />
             <p className="max-w-sm">{t('note')}</p>
+            {legalDetailsVisible ? (
+              <>
+                <p className="max-w-sm">
+                  {LEGAL_ENTITY.name?.[locale] ?? tLegal('missingName')}
+                  <span className="block">
+                    {tLegal('inn', { value: LEGAL_ENTITY.inn ?? tLegal('missingInn') })}
+                  </span>
+                  <span className="block">
+                    {tLegal('ogrn', { value: LEGAL_ENTITY.ogrn ?? tLegal('missingOgrn') })}
+                  </span>
+                </p>
+                <Link href="/privacy" className={`${FOOTER_LINK_CLASS} text-ink`}>
+                  {tLegal('privacyLink')}
+                </Link>
+              </>
+            ) : null}
           </div>
 
           {/*

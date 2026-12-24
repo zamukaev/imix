@@ -1,5 +1,6 @@
 import type { NextResponse } from 'next/server';
 import { register } from '@/lib/api';
+import { legalDetailsVisible } from '@/lib/legal-entity';
 import {
   authResponse,
   badRequest,
@@ -24,7 +25,19 @@ export async function POST(request: Request): Promise<NextResponse<AuthRouteResu
     return badRequest('Email and password are required.');
   }
 
+  const consent = body?.consent === true;
+
+  // Asked for only once there is a published text to agree to.
+  if (legalDetailsVisible && !consent) {
+    return badRequest('Consent to personal data processing is required.');
+  }
+
   return authResponse(() =>
-    register({ email, password, ...(name ? { name } : {}) }),
+    register({
+      email,
+      password,
+      ...(name ? { name } : {}),
+      ...(consent ? { consent } : {}),
+    }),
   );
 }

@@ -41,6 +41,11 @@ export type RegisterRequest = {
   email: string;
   password: string;
   name?: string;
+  /**
+   * Set when the shopper ticked consent to personal data processing. `true` or
+   * absent, never `false`: a refusal does not register.
+   */
+  consent?: true;
 };
 
 /** Request body of `POST /auth/login`. */

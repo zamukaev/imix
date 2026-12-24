@@ -408,7 +408,9 @@ app/
 │   │   ├── checkout/page.tsx       # shipping form → Stripe Elements
 │   │   ├── order/[id]/page.tsx     # confirmation; RSC + client island for status
 │   │   ├── account/page.tsx        # own details + order history; session required
-│   │   └── contacts/page.tsx       # address, phone, Yandex map; facts in lib/store-contacts.ts
+│   │   ├── contacts/page.tsx       # address, phone, Yandex map; facts in lib/store-contacts.ts
+│   │   ├── privacy/page.tsx        # hidden in production until lib/legal-entity.ts is filled in
+│   │   └── consent/page.tsx        # what the sign-up checkbox agrees to; same rule
 │   ├── (admin)/
 │   │   └── admin/                  # own chrome; dashboard now, CRUD in 3.3
 │   ├── layout.tsx                  # <html lang>, intl + currency providers
