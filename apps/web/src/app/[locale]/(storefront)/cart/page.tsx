@@ -2,10 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { CartLineItem } from '@/components/cart-line-item';
+import { CartReservation } from '@/components/cart-reservation';
 import { useMoney, useRequestContext } from '@/components/currency-provider';
 import { ButtonLink } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { cartSubtotal, isStale } from '@/lib/cart';
+import { onlineOrderingEnabled } from '@/lib/online-ordering';
 import { useCartStore } from '@/stores/cart-store';
 import { MAIN_CONTENT_ID } from '@/lib/main-content';
 
@@ -44,9 +46,13 @@ export default function CartPage() {
             <p className="text-xl font-medium tracking-tight">{money(subtotal)}</p>
           </div>
 
-          <ButtonLink href="/checkout" fullWidth className="mt-8">
-            {t('checkout')}
-          </ButtonLink>
+          {onlineOrderingEnabled ? (
+            <ButtonLink href="/checkout" fullWidth className="mt-8">
+              {t('checkout')}
+            </ButtonLink>
+          ) : (
+            <CartReservation lines={lines} />
+          )}
         </>
       )}
     </main>

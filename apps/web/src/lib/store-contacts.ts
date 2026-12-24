@@ -21,6 +21,8 @@ export type StoreContacts = {
     /** What a person reads: grouped the way a Russian number is said aloud. */
     readonly display: string;
   };
+  /** The WhatsApp account reservations and questions go to, in E.164. */
+  readonly whatsapp: string;
   /**
    * Not set up yet. Every surface renders it only when present, so filling it
    * in here is the whole change.
@@ -37,6 +39,7 @@ export type StoreContacts = {
 
 export const STORE_CONTACTS: StoreContacts = {
   phone: { e164: '+79280005383', display: '+7 928 000-53-83' },
+  whatsapp: '+79280005383',
   email: null,
   geo: { lat: 43.321652, lon: 45.6816 },
   hours: { opens: '10:00', closes: '21:00' },

@@ -87,6 +87,22 @@ export function variantsForColor(
   return matching.length > 0 ? matching : [...variants];
 }
 
+/**
+ * A variant's label with its finish spelled out. Away from the swatches — in
+ * the cart, in a message to the shop — "256 GB" alone does not say which device
+ * is meant. Labels that already name the finish are left as they are.
+ */
+export function variantLabelWithColor(
+  label: string,
+  color: Pick<ProductColorDto, 'name'> | undefined,
+): string {
+  if (!color || label.toLowerCase().includes(color.name.toLowerCase())) {
+    return label;
+  }
+
+  return `${label} · ${color.name}`;
+}
+
 /** True when the swatch row is a real choice rather than a single chip. */
 export function shouldShowColorPicker(colors: readonly ProductColorDto[]): boolean {
   return colors.length > 1;

@@ -3,9 +3,8 @@
  *
  * Off until there is a payment provider that can actually take money in
  * Russia (see the payments note in CLAUDE.md). While it is off the cart still
- * works — shoppers can collect what they want — and `/checkout` says plainly
- * that online ordering is not available yet, instead of a form that cannot
- * finish.
+ * works and ends in a reservation over WhatsApp (`CartReservation`) instead of
+ * a checkout button; `/checkout`, reached directly, says so and points back.
  *
  * Opt-in on purpose: a build that forgets the variable must not open a
  * checkout nobody is ready to fulfil.
