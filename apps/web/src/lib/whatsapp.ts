@@ -1,5 +1,5 @@
-import { cartSubtotal, type CartLine } from '@/lib/cart';
-import type { Money } from '@imix/types';
+import { cartCurrency, cartSubtotal, type CartLine } from '@/lib/cart';
+import type { Currency, Money } from '@imix/types';
 
 /**
  * Reserving a device while the site takes no orders of its own.
@@ -26,17 +26,20 @@ export function whatsappUrl(e164: string, message: string): string {
 export type ReservationCopy = {
   readonly greeting: string;
   readonly line: (line: CartLine) => string;
-  readonly total: (total: Money) => string;
+  readonly total: (total: Money, currency: Currency) => string;
   readonly question: string;
 };
 
 export function reservationMessage(lines: readonly CartLine[], copy: ReservationCopy): string {
+  const currency = cartCurrency(lines);
+
   return [
     copy.greeting,
     '',
     ...lines.map((line, index) => `${index + 1}. ${copy.line(line)}`),
     '',
-    copy.total(cartSubtotal(lines)),
+    // No total for a cart in two currencies: there is no such number.
+    ...(currency ? [copy.total(cartSubtotal(lines), currency)] : []),
     copy.question,
   ].join('\n');
 }

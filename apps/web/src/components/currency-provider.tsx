@@ -33,13 +33,17 @@ export function useCurrency(): Currency {
  *
  * Bundling locale and currency here is what keeps every call site from having
  * to thread both through, which is where a mismatched pair would creep in.
+ *
+ * The cart passes its own currency: a line may still be priced in the other one
+ * when a refresh has not happened yet or has failed, and its amount is only
+ * true next to the sign it was captured with.
  */
-export function useMoney(): (amount: Money) => string {
+export function useMoney(): (amount: Money, pricedIn?: Currency) => string {
   const locale = useLocale();
   const currency = useCurrency();
 
   return useCallback(
-    (amount: Money) => formatMoney(amount, locale, currency),
+    (amount: Money, pricedIn: Currency = currency) => formatMoney(amount, locale, pricedIn),
     [locale, currency],
   );
 }

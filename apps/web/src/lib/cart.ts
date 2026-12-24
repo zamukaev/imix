@@ -175,6 +175,16 @@ export function cartItemCount(lines: readonly CartLine[]): number {
   return lines.reduce((count, line) => count + line.quantity, 0);
 }
 
+/**
+ * The one currency the whole cart is priced in, or null when lines disagree —
+ * then there is no total to show, because nothing here converts.
+ */
+export function cartCurrency(lines: readonly CartLine[]): Currency | null {
+  const currency = lines[0]?.currency;
+
+  return currency && lines.every((line) => line.currency === currency) ? currency : null;
+}
+
 /** Sum of the lines in minor units. Shipping and tax are out of scope for now. */
 export function cartSubtotal(lines: readonly CartLine[]): Money {
   return lines.reduce((total, line) => total + line.unitPrice * line.quantity, 0);

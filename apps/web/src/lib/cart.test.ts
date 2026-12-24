@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MAX_LINE_QUANTITY,
   addLine,
+  cartCurrency,
   cartItemCount,
   cartSubtotal,
   isStale,
@@ -141,6 +142,21 @@ describe('cartSubtotal', () => {
 
   it('is zero for an empty cart', () => {
     expect(cartSubtotal([])).toBe(0);
+  });
+});
+
+describe('cartCurrency', () => {
+  const roubles = addLine([], makeInput({ currency: 'RUB' }));
+
+  it('is the currency the lines were captured in', () => {
+    expect(cartCurrency(roubles)).toBe('RUB');
+  });
+
+  it('is null for a mixed or an empty cart, which has no total', () => {
+    const mixed = addLine(roubles, makeInput({ variantId: 'variant-2', currency: 'USD' }));
+
+    expect(cartCurrency(mixed)).toBeNull();
+    expect(cartCurrency([])).toBeNull();
   });
 });
 

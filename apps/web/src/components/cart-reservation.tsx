@@ -22,14 +22,14 @@ export function CartReservation({ lines }: CartReservationProps) {
 
   const message = reservationMessage(lines, {
     greeting: t('messageGreeting'),
-    line: ({ productName, variantLabel, quantity, unitPrice }) =>
+    line: ({ productName, variantLabel, quantity, unitPrice, currency }) =>
       t('messageLine', {
         product: productName,
         variant: variantLabel,
         count: quantity,
-        price: money(unitPrice * quantity),
+        price: money(unitPrice * quantity, currency),
       }),
-    total: (total) => t('messageTotal', { total: money(total) }),
+    total: (total, currency) => t('messageTotal', { total: money(total, currency) }),
     question: t('messageQuestion'),
   });
 

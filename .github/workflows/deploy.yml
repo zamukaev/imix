@@ -224,6 +224,19 @@ jobs:
               edge=$(docker inspect -f '{{.State.Health.Status}}' imix-nginx 2>/dev/null || echo starting)
               echo "  [$i/30] api=$api web=$web nginx=$edge"
               if [ "$api" = healthy ] && [ "$web" = healthy ] && [ "$edge" = healthy ]; then
+                # nginx resolves `backend` and `frontend` once, when it reads
+                # its config. The containers above were just recreated and may
+                # have new addresses, so without this it answers 502 while every
+                # health check here is green.
+                docker compose -f docker-compose.production.yml exec -T nginx nginx -s reload
+
+                # Through nginx, as a visitor would: health checks run inside
+                # the containers and cannot see a broken edge.
+                api_domain=$(grep '^API_DOMAIN=' .env | cut -d= -f2)
+                if ! curl -fsS -o /dev/null --max-time 10 --retry 5 --retry-delay 3 --retry-all-errors "https://$api_domain/health"; then
+                  echo "::error::The API is healthy but not reachable through nginx."
+                  break
+                fi
                 echo "Deployed $IMAGE_TAG"
                 exit 0
               fi
