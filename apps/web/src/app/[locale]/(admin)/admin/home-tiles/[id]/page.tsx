@@ -6,7 +6,7 @@ import { HomeTileForm } from '@/components/admin/home-tile-form';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { requireAdminApi } from '@/lib/admin-page';
-import { getAdminHomeTiles } from '@/lib/api';
+import { getAdminCategories, getAdminHomeTiles, getAdminProducts } from '@/lib/api';
 
 type EditTilePageProps = {
   params: Promise<{ locale: string; id: string }>;
@@ -31,7 +31,12 @@ export default async function EditHomeTilePage({ params }: EditTilePageProps) {
   // There is no `GET /admin/home-tiles/:id`, and adding one for a page that
   // shows a list of eight would be an endpoint per screen. The list is one
   // query either way.
-  const tile = (await getAdminHomeTiles(auth)).find((entry) => entry.id === id);
+  const [tiles, categories, products] = await Promise.all([
+    getAdminHomeTiles(auth),
+    getAdminCategories(auth),
+    getAdminProducts(auth),
+  ]);
+  const tile = tiles.find((entry) => entry.id === id);
 
   if (!tile) {
     notFound();
@@ -46,7 +51,11 @@ export default async function EditHomeTilePage({ params }: EditTilePageProps) {
       <p className="text-ink-muted text-sm">{tile.headlineEn}</p>
 
       <div className="mt-10">
-        <HomeTileForm key={tile.id} tile={tile} />
+        <HomeTileForm
+          key={tile.id}
+          tile={tile}
+          linkTargets={{ categories, products }}
+        />
       </div>
     </main>
   );

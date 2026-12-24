@@ -15,6 +15,8 @@ export type SelectOption = {
   label: string;
   /** A `#rrggbb` finish, drawn as a dot beside the label. */
   swatch?: string;
+  /** Heading this option sits under. Options of one group must be adjacent. */
+  group?: string;
 };
 
 type SelectSize = 'field' | 'compact' | 'bare';
@@ -214,6 +216,32 @@ export function Select({
     }
   };
 
+  const renderOption = (option: SelectOption, index: number) => {
+    const isSelected = index === selectedIndex;
+
+    return (
+      <li
+        key={option.value}
+        id={optionId(index)}
+        role="option"
+        aria-selected={isSelected}
+        // Keeps focus on the button, so the keyboard model survives a click.
+        onMouseDown={(event) => event.preventDefault()}
+        onMouseEnter={() => setActive(index)}
+        onClick={() => choose(index)}
+        className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm ${
+          index === active ? 'bg-surface-alt' : ''
+        }`}
+      >
+        {option.swatch ? <Swatch hex={option.swatch} /> : null}
+        <span className={`min-w-0 flex-1 truncate ${isSelected ? 'font-medium' : ''}`}>
+          {option.label}
+        </span>
+        {isSelected ? <Check /> : null}
+      </li>
+    );
+  };
+
   return (
     <div ref={rootRef} className="relative">
       {name ? <input type="hidden" name={name} value={value} /> : null}
@@ -251,28 +279,20 @@ export function Select({
           tabIndex={-1}
           className={`border-line bg-surface absolute ${LIST_POSITION[size]} top-full z-20 mt-2 max-h-64 overflow-y-auto rounded-xl border p-1 shadow-lg`}
         >
-          {options.map((option, index) => {
-            const isSelected = index === selectedIndex;
+          {groupOptions(options).map(({ group, start, items }) => {
+            const rows = items.map((option, offset) => renderOption(option, start + offset));
 
-            return (
-              <li
-                key={option.value}
-                id={optionId(index)}
-                role="option"
-                aria-selected={isSelected}
-                // Keeps focus on the button, so the keyboard model survives a click.
-                onMouseDown={(event) => event.preventDefault()}
-                onMouseEnter={() => setActive(index)}
-                onClick={() => choose(index)}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm ${
-                  index === active ? 'bg-surface-alt' : ''
-                }`}
-              >
-                {option.swatch ? <Swatch hex={option.swatch} /> : null}
-                <span className={`min-w-0 flex-1 truncate ${isSelected ? 'font-medium' : ''}`}>
-                  {option.label}
-                </span>
-                {isSelected ? <Check /> : null}
+            return group === undefined ? (
+              rows
+            ) : (
+              <li key={group} role="group" aria-label={group}>
+                <p
+                  aria-hidden="true"
+                  className="text-ink-muted px-3 pt-3 pb-1 text-xs tracking-widest uppercase"
+                >
+                  {group}
+                </p>
+                <ul role="presentation">{rows}</ul>
               </li>
             );
           })}
@@ -280,6 +300,24 @@ export function Select({
       ) : null}
     </div>
   );
+}
+
+type OptionGroup = {
+  group: string | undefined;
+  /** Index of the first item in the flat list, which the keyboard walks. */
+  start: number;
+  items: readonly SelectOption[];
+};
+
+/** Splits the flat list into runs that share a heading. */
+function groupOptions(options: readonly SelectOption[]): OptionGroup[] {
+  return options.reduce<OptionGroup[]>((groups, option, index) => {
+    const last = groups.at(-1);
+
+    return last && last.group === option.group
+      ? [...groups.slice(0, -1), { ...last, items: [...last.items, option] }]
+      : [...groups, { group: option.group, start: index, items: [option] }];
+  }, []);
 }
 
 function Swatch({ hex }: { hex: string }) {

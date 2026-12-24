@@ -1,14 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { TILE_STATIC_HREFS } from '@imix/types';
 import { PrismaService } from '../prisma/prisma.service';
 
-/**
- * Paths that exist regardless of what is in the catalogue.
- *
- * Deliberately short. `/checkout` and `/order/…` are not here: a marketing tile
- * that drops somebody into a checkout they have not filled a cart for is not a
- * link, it is a dead end.
- */
-const STATIC_ROUTES = new Set(['/', '/cart', '/login', '/register']);
+/** Widened to `string`, because what arrives is whatever was sent. */
+const STATIC_ROUTES: ReadonlySet<string> = new Set(TILE_STATIC_HREFS);
 
 const PRODUCT_PREFIX = '/product/';
 

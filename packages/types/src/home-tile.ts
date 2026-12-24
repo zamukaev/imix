@@ -20,6 +20,18 @@ export const HOME_TILE_WIDTHS = ['FULL', 'HALF'] as const;
 
 export type HomeTileWidth = (typeof HOME_TILE_WIDTHS)[number];
 
+/**
+ * Pages a tile may link to that exist whatever is in the catalogue.
+ *
+ * Shared because two sides need the same list: the admin offers these in its
+ * link picker and the API refuses a path that is neither here nor in the
+ * catalogue. `/checkout` and `/order/…` are left out on purpose: a marketing
+ * tile that drops somebody into a checkout without a cart is a dead end.
+ */
+export const TILE_STATIC_HREFS = ['/', '/cart', '/login', '/register'] as const;
+
+export type TileStaticHref = (typeof TILE_STATIC_HREFS)[number];
+
 /** A CTA. Both halves are always present — a half-filled action is dropped. */
 export type HomeTileActionDto = {
   label: string;

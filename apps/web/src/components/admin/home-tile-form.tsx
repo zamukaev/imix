@@ -24,6 +24,11 @@ import {
   type HomeTileFieldErrors,
 } from '@/lib/admin-home-tile-form';
 import { toUserMessage } from '@/lib/api';
+import {
+  isBrokenTileLink,
+  tileLinkOptions,
+  type TileLinkTargets,
+} from '@/lib/tile-link-options';
 
 /** Each option says what it does to the text — the colour that goes wrong. */
 const SURFACE_LABELS = {
@@ -37,6 +42,8 @@ type LocalizedField = 'headline' | 'subhead' | 'primaryLabel' | 'secondaryLabel'
 type HomeTileFormProps = {
   /** Absent when creating. */
   tile?: AdminHomeTileDto;
+  /** The catalogue the buttons can lead to. */
+  linkTargets: TileLinkTargets;
 };
 
 /**
@@ -46,11 +53,10 @@ type HomeTileFormProps = {
  * headline in one of them is the failure this arrangement is meant to make
  * obvious while typing.
  *
- * The links are checked twice, differently: this form insists that a CTA is
- * complete before it will submit, and the API then resolves the href against the
- * real catalogue. Only the second one can know whether `/phones` is a page.
+ * A link is picked from the catalogue, never typed. The API still resolves it on
+ * save, because a product can be deleted while this form is open.
  */
-export function HomeTileForm({ tile }: HomeTileFormProps) {
+export function HomeTileForm({ tile, linkTargets }: HomeTileFormProps) {
   const t = useTranslations('admin');
   const tValidation = useTranslations('validation');
   const tErrors = useTranslations('errors');
@@ -123,6 +129,45 @@ export function HomeTileForm({ tile }: HomeTileFormProps) {
       )}
     </Field>
   );
+
+  const linkOptions = tileLinkOptions(linkTargets, locale, {
+    none: t('linkNone'),
+    pages: t('linkPages'),
+    categories: t('categories'),
+    products: t('products'),
+    static: {
+      '/': t('linkHome'),
+      '/cart': t('linkCart'),
+      '/login': t('linkLogin'),
+      '/register': t('linkRegister'),
+    },
+  });
+
+  const link = (field: 'primaryHref' | 'secondaryHref') => {
+    const href = draft[field];
+    const broken = isBrokenTileLink(href, linkOptions);
+
+    return (
+      <Field
+        name={field}
+        label={t('href')}
+        hint={href ? t('hrefPath', { href }) : t('hrefHint')}
+        error={message(field) ?? (broken ? t('hrefBroken') : undefined)}
+      >
+        {(props) => (
+          <Select
+            {...props}
+            disabled={pending}
+            value={href}
+            options={linkOptions}
+            // A dead link is no option, so the control shows the path itself.
+            display={broken ? href : undefined}
+            onChange={(value) => patch({ [field]: value })}
+          />
+        )}
+      </Field>
+    );
+  };
 
   return (
     <div className="space-y-12">
@@ -200,13 +245,13 @@ export function HomeTileForm({ tile }: HomeTileFormProps) {
         <div className="grid gap-4 sm:grid-cols-3">
           {text('primaryLabelRu', t('primaryLabelRu'))}
           {text('primaryLabelEn', t('primaryLabelEn'))}
-          {text('primaryHref', t('href'), t('hrefHint'))}
+          {link('primaryHref')}
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {text('secondaryLabelRu', t('secondaryLabelRu'))}
           {text('secondaryLabelEn', t('secondaryLabelEn'))}
-          {text('secondaryHref', t('href'), t('hrefHint'))}
+          {link('secondaryHref')}
         </div>
       </section>
 
