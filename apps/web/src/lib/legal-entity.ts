@@ -25,8 +25,11 @@ export const LEGAL_ENTITY: LegalEntity = {
   name: null,
   inn: null,
   ogrn: null,
-  address: null,
-  privacyEmail: null,
+  address: {
+    ru: 'Чеченская Республика, г. Грозный, ул. Хамзата У. Орзамиева, 5А',
+    en: '5A Khamzat U. Orzamiev St, Grozny, Chechen Republic, Russia',
+  },
+  privacyEmail: 'game_store_95@mail.ru',
   policyDate: null,
 };
 

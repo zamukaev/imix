@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { FIELD_CLASS, Field } from '@/components/ui/form-field';
 import { Link, useRouter } from '@/i18n/navigation';
 import { RETURN_TO_PARAM, safeReturnTo } from '@/lib/session-routes';
-import { legalDetailsVisible } from '@/lib/legal-entity';
 import {
   CONSENT_GIVEN,
   EMPTY_AUTH_FORM,
@@ -41,7 +40,17 @@ const INITIAL_STATE: AuthFormState = {
  * account back rather than a token: the tokens stop at that route handler and
  * become httpOnly cookies. Nothing here ever holds one.
  */
-export function AuthForm({ mode }: { mode: AuthMode }) {
+export function AuthForm({
+  mode,
+  consentRequired = false,
+}: {
+  mode: AuthMode;
+  /**
+   * Decided by the page, on the server: importing `legal-entity` here would put
+   * the seller's details in the browser bundle before they are published.
+   */
+  consentRequired?: boolean;
+}) {
   const t = useTranslations('auth');
   const tValidation = useTranslations('validation');
   const tErrors = useTranslations('errors');
@@ -57,7 +66,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         values,
         mode,
         toValidationMessages(tValidation),
-        legalDetailsVisible,
+        consentRequired,
       );
 
       if (!parsed.ok) {
@@ -168,7 +177,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           </Field>
         ) : null}
 
-        {isRegister && legalDetailsVisible ? (
+        {isRegister && consentRequired ? (
           <ConsentField
             error={state.fieldErrors.consent}
             defaultChecked={state.values.consent === CONSENT_GIVEN}
