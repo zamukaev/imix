@@ -90,7 +90,7 @@ export function CartLineItem({ line }: CartLineItemProps) {
           </div>
 
           <p className="ml-auto font-medium whitespace-nowrap">
-            {money(line.unitPrice * line.quantity)}
+            {money(line.unitPrice * line.quantity, line.currency)}
           </p>
         </div>
       </div>

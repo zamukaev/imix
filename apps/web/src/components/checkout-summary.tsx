@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useMoney } from '@/components/currency-provider';
-import { cartSubtotal, type CartLine } from '@/lib/cart';
+import { cartCurrency, cartSubtotal, type CartLine } from '@/lib/cart';
 import { isServedAsStored } from '@/lib/image-source';
 
 type CheckoutSummaryProps = {
@@ -17,6 +17,7 @@ type CheckoutSummaryProps = {
 export function CheckoutSummary({ lines }: CheckoutSummaryProps) {
   const t = useTranslations('checkout');
   const money = useMoney();
+  const currency = cartCurrency(lines);
 
   return (
     <section aria-labelledby="summary-heading" className="bg-surface-alt rounded-card p-6">
@@ -52,7 +53,7 @@ export function CheckoutSummary({ lines }: CheckoutSummaryProps) {
             </span>
 
             <span className="font-medium whitespace-nowrap">
-              {money(line.unitPrice * line.quantity)}
+              {money(line.unitPrice * line.quantity, line.currency)}
             </span>
           </li>
         ))}
@@ -60,7 +61,7 @@ export function CheckoutSummary({ lines }: CheckoutSummaryProps) {
 
       <div className="border-line mt-6 flex items-baseline justify-between border-t pt-4">
         <span className="text-ink-muted text-sm">{t('summaryTotal')}</span>
-        <span className="text-lg font-medium tracking-tight">{money(cartSubtotal(lines))}</span>
+        <span className="text-lg font-medium tracking-tight">{currency ? money(cartSubtotal(lines), currency) : '—'}</span>
       </div>
 
       <p className="text-ink-muted mt-2 text-xs">{t('summaryNote')}</p>

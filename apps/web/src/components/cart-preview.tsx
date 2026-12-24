@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useMoney } from '@/components/currency-provider';
 import { ButtonLink } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { cartCurrency } from '@/lib/cart';
 import { isServedAsStored } from '@/lib/image-source';
 import { useCartStore, useCartSubtotal } from '@/stores/cart-store';
 
@@ -32,6 +33,7 @@ export function CartPreview({ open }: CartPreviewProps) {
   const money = useMoney();
   const lines = useCartStore((state) => state.lines);
   const subtotal = useCartSubtotal();
+  const currency = cartCurrency(lines);
   const shown = lines.slice(0, MAX_PREVIEW_LINES);
   const hidden = lines.length - shown.length;
 
@@ -85,7 +87,7 @@ export function CartPreview({ open }: CartPreviewProps) {
                   </div>
 
                   <p className="text-sm font-medium whitespace-nowrap">
-                    {money(line.unitPrice * line.quantity)}
+                    {money(line.unitPrice * line.quantity, line.currency)}
                   </p>
                 </li>
               ))}
@@ -95,10 +97,12 @@ export function CartPreview({ open }: CartPreviewProps) {
               <p className="text-ink-muted pt-1 text-xs">{t('moreLines', { count: hidden })}</p>
             ) : null}
 
-            <div className="border-line mt-3 flex items-center justify-between border-t pt-3 text-sm">
-              <span className="text-ink-muted">{t('subtotal')}</span>
-              <span className="font-medium">{money(subtotal)}</span>
-            </div>
+            {currency ? (
+              <div className="border-line mt-3 flex items-center justify-between border-t pt-3 text-sm">
+                <span className="text-ink-muted">{t('subtotal')}</span>
+                <span className="font-medium">{money(subtotal, currency)}</span>
+              </div>
+            ) : null}
           </>
         )}
 

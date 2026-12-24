@@ -1,4 +1,4 @@
-import { getProduct, type PriceContext } from '@/lib/api';
+import { getProductOrNull, type PriceContext } from '@/lib/api';
 import { variantLabelWithColor } from '@/lib/product-colors';
 import { refreshLines, type CartLine, type FreshVariant } from '@/lib/cart';
 
@@ -19,9 +19,12 @@ export async function refreshCart(
   }
 
   const slugs = [...new Set(lines.map((line) => line.productSlug))];
-  const products = await Promise.all(
-    slugs.map((slug) => getProduct(slug, context)),
+  // A product withdrawn from the shop answers 404. That drops its lines, below;
+  // it must not stop the rest of the cart from being refreshed.
+  const found = await Promise.all(
+    slugs.map((slug) => getProductOrNull(slug, context)),
   );
+  const products = found.filter((product) => product !== null);
 
   const fresh = new Map<string, FreshVariant>(
     products.flatMap((product) =>
