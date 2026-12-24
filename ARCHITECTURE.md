@@ -242,7 +242,9 @@ Notes:
   product that exists. External URLs, paths more than one segment deep, query
   strings and a locale prefix (`/en/iphone` — the storefront's `Link` adds that
   itself) are all refused. A home page that can link anywhere is a home page that
-  can link somewhere broken.
+  can link somewhere broken. The admin never types the path: the tile form offers
+  the catalogue in a dropdown and builds the href from the slug, and it flags a
+  stored link whose page has since gone.
 - An action is checked **on write** as well as forgiven on read. The reader drops
   a half-filled CTA because a row that already exists should still render; the
   writer refuses one, because somebody editing a tile would otherwise press save

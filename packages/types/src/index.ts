@@ -58,6 +58,7 @@ export type { HealthResponse } from './health';
 export {
   HOME_TILE_SURFACES,
   HOME_TILE_WIDTHS,
+  TILE_STATIC_HREFS,
   TILE_MOVE_DIRECTIONS,
 } from './home-tile';
 export type {
@@ -69,6 +70,7 @@ export type {
   HomeTileSurface,
   HomeTileWidth,
   HomeTileWriteRequest,
+  TileStaticHref,
   MoveHomeTileRequest,
   TileMoveDirection,
 } from './home-tile';
