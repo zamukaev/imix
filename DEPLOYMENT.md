@@ -620,6 +620,7 @@ delete the dump and archive from step 4–5 off your own machine.
 
 | Symptom | Cause and fix |
 |---|---|
+| `502 Bad Gateway`, but `docker compose ps` says healthy | nginx still holds the address of a container that was recreated. `docker compose -f docker-compose.production.yml exec nginx nginx -s reload`. The deploy job does this itself; by hand it is needed after `restart` or `up -d` of `backend` or `frontend`. |
 | `backend` restarts, log says `JWT_SECRET is required in production` | It is missing from `/opt/imix/.env`. Deliberate — the API refuses to boot rather than sign tokens with a development fallback. |
 | `/health` says `"database":"down"` | Postgres is not healthy. `docker compose … logs db`. Check `DATABASE_URL` names the host `db`, not `localhost`. |
 | nginx will not start after `init-letsencrypt.sh` | `NGINX_STAGE=tls` but no certificate. `docker compose … logs nginx`; set it back to `bootstrap`, recreate, and re-run the script. |
