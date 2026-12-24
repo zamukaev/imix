@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useRequestContext } from '@/components/currency-provider';
+import { useCartRefresh } from '@/components/use-cart-refresh';
 import { useCartStore } from '@/stores/cart-store';
 
 /**
@@ -16,11 +18,28 @@ import { useCartStore } from '@/stores/cart-store';
  * It lives in the storefront layout rather than in `CartLink`, so the cart is
  * restored because the shop is on screen — not as a side effect of one badge in
  * the header happening to be mounted.
+ *
+ * It also restates the cart when it was filled in the other language. The
+ * switcher does that for its own switch, but a direct link or the back button
+ * changes language without it, and the cart would then print a dollar amount
+ * with a rouble sign.
  */
 export function CartHydrator() {
-  useEffect(() => {
-    void useCartStore.persist.rehydrate();
-  }, []);
+  const { locale, currency } = useRequestContext();
+  const { refresh, error } = useCartRefresh();
 
-  return null;
+  useEffect(() => {
+    async function restoreCart() {
+      await useCartStore.persist.rehydrate();
+      await refresh(locale, currency);
+    }
+
+    void restoreCart();
+  }, [locale, currency, refresh]);
+
+  return error ? (
+    <p role="alert" className="border-line border-b px-6 py-3 text-center text-sm">
+      {error}
+    </p>
+  ) : null;
 }

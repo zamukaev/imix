@@ -20,7 +20,7 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* Restores the persisted cart after mount — renders nothing. */}
+      {/* Restores the persisted cart after mount; visible only if that fails. */}
       <CartHydrator />
       {/*
         Six categories, two switchers and a cart link sit above every page. A
