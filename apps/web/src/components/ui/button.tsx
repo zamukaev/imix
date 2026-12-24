@@ -65,3 +65,19 @@ export function ButtonLink({
 }: ButtonLinkProps) {
   return <Link {...props} className={buttonClass(variant, fullWidth, className)} />;
 }
+
+export type ButtonAnchorProps = ComponentPropsWithoutRef<'a'> & SharedProps;
+
+/**
+ * The same control for an address outside the site — a map, a `tel:` link —
+ * where the locale-aware `Link` has nothing to localise and typed routes would
+ * reject the href.
+ */
+export function ButtonAnchor({
+  variant = 'primary',
+  fullWidth = false,
+  className,
+  ...props
+}: ButtonAnchorProps) {
+  return <a {...props} className={buttonClass(variant, fullWidth, className)} />;
+}

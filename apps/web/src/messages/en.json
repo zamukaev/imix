@@ -23,7 +23,27 @@
     "shopAll": "All of {category}"
   },
   "footer": {
-    "note": "iMIX — an independent Apple hardware retailer. Not affiliated with Apple Inc."
+    "note": "iMIX — an independent Apple hardware retailer. Not affiliated with Apple Inc.",
+    "contactsHeading": "Contact",
+    "howToGetThere": "Getting here"
+  },
+  "contacts": {
+    "title": "Contact",
+    "metaDescription": "iMIX in Grozny: 5A Khamzat U. Orzamiev St. Phone +7 928 000-53-83.",
+    "lead": "Our shop is in Grozny. Call to check what is in stock, or come over — the route opens in Yandex Maps.",
+    "addressLabel": "Address",
+    "phoneLabel": "Phone",
+    "hoursLabel": "Opening hours",
+    "hours": "Daily {opens}–{closes}",
+    "emailLabel": "Email",
+    "street": "5A Khamzat U. Orzamiev St",
+    "city": "Grozny",
+    "region": "Chechen Republic",
+    "route": "Get directions",
+    "call": "Call us",
+    "openMap": "Open in Yandex Maps",
+    "mapTitle": "iMIX on the map of Grozny",
+    "newTab": "(opens in a new tab)"
   },
   "catalogue": {
     "allModels": "All models.",
@@ -75,6 +95,18 @@
     "moreLines": "{count, plural, one {And # more item} other {And # more items}}",
     "viewCart": "View cart"
   },
+  "reservation": {
+    "reserve": "Reserve on WhatsApp",
+    "call": "Call {phone}",
+    "note": "WhatsApp opens with your list already written — just press send. We’ll reply, confirm stock and set your items aside.",
+    "ask": "Ask about availability",
+    "newTab": "(opens in a new tab)",
+    "messageGreeting": "Hello! I’d like to reserve at the iMIX shop:",
+    "messageLine": "{product}, {variant} — qty {count}, {price}",
+    "messageTotal": "Total: {total}",
+    "messageQuestion": "Is everything in stock?",
+    "productQuestion": "Hello! Do you have {product}, {variant} in stock?"
+  },
   "checkout": {
     "title": "Checkout",
     "stepShipping": "Shipping",
@@ -83,7 +115,7 @@
     "cartBecameEmpty": "Your cart is empty.",
     "continueBrowsing": "Continue browsing",
     "orderingClosedTitle": "Online ordering isn’t available yet",
-    "orderingClosedBody": "We aren’t taking orders or payments on the site yet. Your cart stays saved in this browser, so everything will still be there once checkout opens.",
+    "orderingClosedBody": "We aren’t taking orders or payments on the site yet. Go back to your cart to reserve your items on WhatsApp or call us.",
     "backToCart": "Back to cart",
     "contactLegend": "Contact",
     "shippingLegend": "Shipping",

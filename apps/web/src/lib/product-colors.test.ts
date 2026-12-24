@@ -5,6 +5,7 @@ import {
   imagesForColor,
   initialColorId,
   shouldShowColorPicker,
+  variantLabelWithColor,
   variantsForColor,
 } from './product-colors';
 
@@ -114,5 +115,21 @@ describe('shouldShowColorPicker', () => {
 
   it('is shown once there are two', () => {
     expect(shouldShowColorPicker([color('lavender'), color('sage')])).toBe(true);
+  });
+});
+
+describe('variantLabelWithColor', () => {
+  it('names the finish when the label leaves it out', () => {
+    expect(variantLabelWithColor('256 ГБ', { name: 'Лавандовый' })).toBe('256 ГБ · Лавандовый');
+  });
+
+  it('does not repeat a finish the label already names', () => {
+    expect(variantLabelWithColor('256 ГБ · лавандовый', { name: 'Лавандовый' })).toBe(
+      '256 ГБ · лавандовый',
+    );
+  });
+
+  it('leaves a product without finishes alone', () => {
+    expect(variantLabelWithColor('USB-C', undefined)).toBe('USB-C');
   });
 });

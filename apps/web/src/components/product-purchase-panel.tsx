@@ -5,8 +5,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Currency, ProductVariantDto } from '@imix/types';
 import { useMoney } from '@/components/currency-provider';
 import { useProductColor } from '@/components/product-color-context';
-import { Button } from '@/components/ui/button';
-import { imagesForColor, variantsForColor } from '@/lib/product-colors';
+import { Button, ButtonAnchor } from '@/components/ui/button';
+import { imagesForColor, variantLabelWithColor, variantsForColor } from '@/lib/product-colors';
+import { STORE_CONTACTS } from '@/lib/store-contacts';
+import { whatsappUrl } from '@/lib/whatsapp';
 import { useCartStore } from '@/stores/cart-store';
 
 const LOW_STOCK_THRESHOLD = 5;
@@ -40,6 +42,7 @@ export function ProductPurchasePanel({
   variants: allVariants,
 }: ProductPurchasePanelProps) {
   const t = useTranslations('product');
+  const tReservation = useTranslations('reservation');
   const locale = useLocale();
   const money = useMoney();
   const { selectedId: colorId, selected: selectedColor, colors } = useProductColor();
@@ -62,6 +65,11 @@ export function ProductPurchasePanel({
     return <p className="text-ink-muted">{t('unavailable')}</p>;
   }
 
+  const variantLabel = variantLabelWithColor(
+    selected.label,
+    colors.find((color) => color.id === selected.colorId),
+  );
+
   function handleAddToCart() {
     if (!selected) return;
 
@@ -70,7 +78,7 @@ export function ProductPurchasePanel({
       productSlug,
       productName,
       brand,
-      variantLabel: selected.label,
+      variantLabel,
       unitPrice: selected.price,
       currency,
       locale,
@@ -83,6 +91,11 @@ export function ProductPurchasePanel({
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), ADDED_CONFIRMATION_MS);
   }
+
+  const question = tReservation('productQuestion', {
+    product: productName,
+    variant: variantLabel,
+  });
 
   return (
     <div className="space-y-8">
@@ -130,6 +143,18 @@ export function ProductPurchasePanel({
         <Button onClick={handleAddToCart} disabled={selected.stock === 0} fullWidth>
           {justAdded ? t('added') : t('addToCart')}
         </Button>
+
+        {/* Stays live when sold out: that is when asking matters most. */}
+        <ButtonAnchor
+          href={whatsappUrl(STORE_CONTACTS.whatsapp, question)}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="ghost"
+          fullWidth
+        >
+          {tReservation('ask')}
+          <span className="sr-only"> {tReservation('newTab')}</span>
+        </ButtonAnchor>
 
         <p aria-live="polite" className="text-ink-muted text-center text-xs">
           {selected.stock === 0

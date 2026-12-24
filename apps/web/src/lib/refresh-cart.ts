@@ -1,4 +1,5 @@
 import { getProduct, type PriceContext } from '@/lib/api';
+import { variantLabelWithColor } from '@/lib/product-colors';
 import { refreshLines, type CartLine, type FreshVariant } from '@/lib/cart';
 
 /**
@@ -30,7 +31,10 @@ export async function refreshCart(
           unitPrice: variant.price,
           stock: variant.stock,
           productName: product.name,
-          variantLabel: variant.label,
+          variantLabel: variantLabelWithColor(
+            variant.label,
+            product.colors.find((color) => color.id === variant.colorId),
+          ),
         },
       ]),
     ),

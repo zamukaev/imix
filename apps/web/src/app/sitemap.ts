@@ -19,8 +19,8 @@ import { siteUrl } from '@/lib/seo';
  * as an alternate — not twice as two competing pages. That mirrors the
  * `hreflang` on the pages themselves: one page, two languages.
  *
- * Private pages are absent by construction: only the home page, the categories
- * and the products are listed. A cart or an order has nothing to crawl.
+ * Private pages are absent by construction: only the home page, the contacts
+ * page, the categories and the products are listed. A cart or an order has nothing to crawl.
  */
 
 /**
@@ -111,6 +111,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     entry('/', 1),
+    entry('/contacts', 0.5),
     ...categories.map((category) => entry(`/${category.slug}` as Route, 0.8)),
     ...products.map((product) => entry(`/product/${product.slug}` as Route, 0.6)),
   ];

@@ -260,9 +260,9 @@ function OrderingClosed() {
       <p className="text-ink-muted mt-4 max-w-prose">{t('orderingClosedBody')}</p>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <ButtonLink href="/">{t('continueBrowsing')}</ButtonLink>
-        <ButtonLink href="/cart" variant="ghost">
-          {t('backToCart')}
+        <ButtonLink href="/cart">{t('backToCart')}</ButtonLink>
+        <ButtonLink href="/" variant="ghost">
+          {t('continueBrowsing')}
         </ButtonLink>
       </div>
     </section>
