@@ -34,7 +34,7 @@
     "addressLabel": "Address",
     "phoneLabel": "Phone",
     "hoursLabel": "Opening hours",
-    "hours": "{opens}–{closes}",
+    "hours": "Daily {opens}–{closes}",
     "emailLabel": "Email",
     "street": "5A Khamzat U. Orzamiev St",
     "city": "Grozny",

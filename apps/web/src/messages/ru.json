@@ -34,7 +34,7 @@
     "addressLabel": "Адрес",
     "phoneLabel": "Телефон",
     "hoursLabel": "Часы работы",
-    "hours": "{opens}–{closes}",
+    "hours": "Ежедневно {opens}–{closes}",
     "emailLabel": "Почта",
     "street": "ул. Хамзата У. Орзамиева, 5А",
     "city": "Грозный",

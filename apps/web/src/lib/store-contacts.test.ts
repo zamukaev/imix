@@ -47,6 +47,18 @@ describe('store contacts', () => {
     ).toHaveProperty('email', 'shop@imix.example');
   });
 
+  it('publishes the same opening hours for all seven days', () => {
+    const address = { street: 'ул. Хамзата У. Орзамиева, 5А', city: 'Грозный', region: 'ЧР' };
+    const { openingHoursSpecification: hours } = storeStructuredData(
+      STORE_CONTACTS,
+      address,
+      'https://imix.example/contacts',
+    );
+
+    expect(hours).toMatchObject({ opens: '10:00', closes: '21:00' });
+    expect(hours).toHaveProperty('dayOfWeek.length', 7);
+  });
+
   it('cannot close the script tag it is inlined into', () => {
     const json = inlineJson({ name: '</script><script>alert(1)</script>' });
 

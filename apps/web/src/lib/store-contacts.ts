@@ -30,10 +30,7 @@ export type StoreContacts = {
   readonly email: string | null;
   /** The building, as Yandex Maps places it — not the street's centre. */
   readonly geo: GeoPoint;
-  /**
-   * Local time, 24-hour. Which days it applies to is not recorded, so nothing
-   * may print "daily" or publish it as schema.org opening hours yet.
-   */
+  /** Local time, 24-hour, the same every day of the week. */
   readonly hours: { readonly opens: string; readonly closes: string };
 };
 
@@ -44,6 +41,16 @@ export const STORE_CONTACTS: StoreContacts = {
   geo: { lat: 43.321652, lon: 45.6816 },
   hours: { opens: '10:00', closes: '21:00' },
 };
+
+const EVERY_DAY = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+] as const;
 
 /** A street-level view: close enough to see the building and its block. */
 const MAP_ZOOM = 17;
@@ -164,6 +171,12 @@ export function storeStructuredData(
       longitude: contacts.geo.lon,
     },
     hasMap: yandexMapsUrl(contacts.geo),
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: EVERY_DAY,
+      opens: contacts.hours.opens,
+      closes: contacts.hours.closes,
+    },
   };
 }
 
